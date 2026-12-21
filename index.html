@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2 Case Simulator</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b0d14;color:white;
+ font-family:Arial,sans-serif;
+ padding:20px;
+}
+.app{max-width:520px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:21px;font-weight:900;color:#b38aff}
+.balance{
+ background:#202334;padding:12px 16px;
+ border-radius:12px;color:#ffd36b;font-weight:bold
+}
+h2{margin-top:32px}
+.case{
+ background:linear-gradient(145deg,#282044,#111827);
+ border:1px solid #554078;
+ border-radius:20px;padding:24px;text-align:center;
+}
+.case img{width:190px;height:150px;object-fit:contain}
+.case h2{margin:12px}
+button{
+ border:0;border-radius:12px;padding:15px;
+ background:#8955ef;color:white;
+ font-size:16px;font-weight:bold;cursor:pointer;
+}
+.open{width:100%;margin-top:15px}
+button:disabled{opacity:.5}
+.result{
+ margin-top:20px;text-align:center;
+ background:#191d2b;padding:20px;border-radius:15px;
+ display:none
+}
+.item{background:#1b2030;padding:15px;border-radius:12px;margin:10px 0}
+nav{display:flex;gap:8px;margin-top:25px}
+nav button{flex:1;padding:12px 5px;font-size:12px}
+#inventory{margin-top:20px}
+.muted{color:#999;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">CS2 CASES</div>
+ <div class="balance">🪙 <span id="coins">10000</span></div>
+</header>
+
+<h2>Открытие кейсов</h2>
+
+<div class="case">
+ <div style="font-size:65px">📦</div>
+ <h2>Начальный кейс</h2>
+ <p class="muted">Попробуй получить редкий скин!</p>
+ <p>Стоимость: 500 монет</p>
+ <button class="open" id="openBtn" onclick="openCase()">
+ ОТКРЫТЬ КЕЙС
+ </button>
+</div>
+
+<div class="result" id="result">
+ <p>ТЕБЕ ВЫПАЛО:</p>
+ <h2 id="skin"></h2>
+ <h3 id="rarity"></h3>
+ <p id="price"></p>
+ <button onclick="closeResult()">Продолжить</button>
+</div>
+
+<nav>
+ <button onclick="showInventory()">🎒 Инвентарь</button>
+ <button onclick="dailyBonus()">🎁 Бонус</button>
+</nav>
+
+<div id="inventory"></div>
+</div>
+
+<script>
+let coins=10000;
+let inventory=[];
+let bonusTaken=false;
+
+const skins=[
+ {name:"Glock-18 | Candy",rarity:"Обычный",price:100,weight:45},
+ {name:"AK-47 | Blue",rarity:"Армейское",price:300,weight:30},
+ {name:"AWP | Purple",rarity:"Запрещённое",price:800,weight:15},
+ {name:"M4A1-S | Neon",rarity:"Засекреченное",price:2000,weight:7},
+ {name:"Karambit | Gold",rarity:"Тайное",price:8000,weight:3}
+];
+
+function openCase(){
+ if(coins<500){
+ alert("Недостаточно монет!");
+ return;
+ }
+ coins-=500;
+ let roll=Math.random()*100;
+ let total=0;
+ let item=skins[0];
+
+ for(let s of skins){
+ total+=s.weight;
+ if(roll<total){item=s;break;}
+ }
+
+ inventory.push(item);
+ document.getElementById("coins").textContent=coins;
+ document.getElementById("skin").textContent=item.name;
+ document.getElementById("rarity").textContent=item.rarity;
+ document.getElementById("price").textContent="Цена: "+item.price+" монет";
+
+ document.getElementById("result").style.display="block";
+ document.getElementById("openBtn").disabled=true;
+}
+
+function closeResult(){
+ document.getElementById("result").style.display="none";
+ document.getElementById("openBtn").disabled=false;
+}
+
+function showInventory(){
+ let box=document.getElementById("inventory");
+ box.innerHTML="<h2>🎒 Твой инвентарь</h2>";
+ if(inventory.length===0){
+ box.innerHTML+="<p>Пока пусто. Открой первый кейс!</p>";
+ return;
+ }
+ inventory.forEach(item=>{
+ box.innerHTML+=`<div class="item">
+ <b>${item.name}</b><br>
+ ${item.rarity}<br>
+ ${item.price} монет
+ </div>`;
+ });
+}
+
+function dailyBonus(){
+ if(bonusTaken){
+ alert("Сегодня бонус уже получен!");
+ return;
+ }
+ bonusTaken=true;
+ coins+=1000;
+ document.getElementById("coins").textContent=coins;
+ alert("Поздравляем! +1000 монет");
+}
+</script>
+</body>
+</html>
