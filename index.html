@@ -1,87 +1,157 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2 Case Simulator</title>
 
-\<!DOCTYPE html>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b0d14;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+}
+.app{max-width:520px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:21px;font-weight:900;color:#b38aff}
+.balance{
+ background:#202334;padding:12px 16px;
+ border-radius:12px;color:#ffd36b;font-weight:bold
+}
+h2{margin-top:32px}
+.case{
+ background:linear-gradient(145deg,#282044,#111827);
+ border:1px solid #554078;border-radius:20px;
+ padding:24px;text-align:center
+}
+.case-icon{font-size:65px}
+button{
+ border:0;border-radius:12px;padding:15px;
+ background:#8955ef;color:white;font-size:16px;
+ font-weight:bold;cursor:pointer
+}
+.open{width:100%;margin-top:15px}
+button:disabled{opacity:.5;cursor:default}
+.muted{color:#999;font-size:13px}
 
-\<html lang="ru"> \<head> \<meta charset="UTF-8"> \<meta name="viewport" content="width=device-width, initial-scale=1.0"> \<title>CS2 Case Simulator\</title>
+.roulette-wrap{
+ display:none;margin-top:22px;padding:15px 0;
+ background:#111522;border:1px solid #34394e;
+ border-radius:15px;overflow:hidden;position:relative
+}
+.roulette-wrap:before{
+ content:"";position:absolute;z-index:3;
+ top:0;bottom:0;left:50%;width:3px;
+ background:#ffd36b;transform:translateX(-50%);
+ box-shadow:0 0 12px #ffd36b
+}
+.roulette{
+ display:flex;gap:10px;width:max-content;
+ transform:translateX(0)
+}
+.roulette-card{
+ width:130px;height:115px;flex-shrink:0;
+ background:#202638;border:1px solid #454d64;
+ border-radius:10px;display:flex;
+ flex-direction:column;justify-content:center;
+ align-items:center;text-align:center;padding:8px
+}
+.roulette-card .emoji{font-size:31px;margin-bottom:8px}
+.roulette-card b{font-size:11px;line-height:1.3}
+.roulette-card small{font-size:10px;color:#aaa;margin-top:5px}
+.common{border-bottom:4px solid #aaa}
+.rare{border-bottom:4px solid #4b9cff}
+.epic{border-bottom:4px solid #bd65ff}
+.legendary{border-bottom:4px solid #ffbd42}
+.knife{border-bottom:4px solid #ff5555}
 
-\<style> \*{box-sizing\:border-box}  body{  margin:0;  background:#0b0d14;  color\:white;  font-family\:Arial,sans-serif;  padding:20px; }  .app{max-width:520px;margin\:auto}  header{  display\:flex;  justify-content\:space-between;  align-items\:center; }  .logo{  font-size:21px;  font-weight:900;  color:#b38aff; }  .balance{  background:#202334;  padding:12px 16px;  border-radius:12px;  color:#ffd36b;  font-weight\:bold; }  h2{margin-top:32px}  .case{  background\:linear-gradient(145deg,#282044,#111827);  border:1px solid #554078;  border-radius:20px;  padding:24px;  text-align\:center; }  .case-icon{font-size:65px}  button{  border:0;  border-radius:12px;  padding:15px;  background:#8955ef;  color\:white;  font-size:16px;  font-weight\:bold;  cursor\:pointer; }  .open{width:100%;margin-top:15px}  button\:disabled{  opacity:.5;  cursor\:default; }  .muted{color:#999;font-size:13px}  .roulette-wrap{  display\:none;  margin-top:22px;  padding:15px 0;  background:#111522;  border:1px solid #34394e;  border-radius:15px;  overflow\:hidden;  position\:relative; }  .roulette-wrap\:before{  content:"";  position\:absolute;  z-index:3;  top:0;  bottom:0;  left:50%;  width:3px;  background:#ffd36b;  transform\:translateX(-50%);  box-shadow:0 0 12px #ffd36b; }  .roulette{  display\:flex;  gap:10px;  width\:max-content;  transform\:translateX(0); }  .roulette-card{  width:130px;  height:115px;  flex-shrink:0;  background:#202638;  border:1px solid #454d64;  border-radius:10px;  display\:flex;  flex-direction\:column;  justify-content\:center;  align-items\:center;  text-align\:center;  padding:8px; }  .roulette-card .emoji{  font-size:31px;  margin-bottom:8px; }  .roulette-card b{  font-size:11px;  line-height:1.3; }  .roulette-card small{  font-size:10px;  color:#aaa;  margin-top:5px; }  .common{border-bottom:4px solid #aaa} .rare{border-bottom:4px solid #4b9cff} .epic{border-bottom:4px solid #bd65ff} .legendary{border-bottom:4px solid #ffbd42} .knife{border-bottom:4px solid #ff5555}  .result{  margin-top:20px;  text-align\:center;  background:#191d2b;  padding:20px;  border-radius:15px;  display\:none; }  .result h2{margin:12px 0}  .result-item{  font-size:22px;  font-weight\:bold; }  #inventory{margin-top:20px}  .item{  background:#1b2030;  padding:15px;  border-radius:12px;  margin:10px 0; }  nav{  display\:flex;  gap:8px;  margin-top:25px; }  nav button{  flex:1;  padding:12px 5px;  font-size:12px; }  .inventory-title{  display\:flex;  justify-content\:space-between;  align-items\:center; }  .reset-btn{  background:#34394e;  font-size:12px;  padding:9px; }  \</style>
+.result{
+ margin-top:20px;text-align:center;
+ background:#191d2b;padding:20px;
+ border-radius:15px;display:none
+}
+.result h2{margin:12px 0}
+.result-item{font-size:22px;font-weight:bold}
+#inventory{margin-top:20px}
+.item{
+ background:#1b2030;padding:15px;
+ border-radius:12px;margin:10px 0
+}
+nav{display:flex;gap:8px;margin-top:25px}
+nav button{flex:1;padding:12px 5px;font-size:12px}
+</style>
+</head>
 
-\</head>
+<body>
+<div class="app">
 
-\<body>
+<header>
+ <div class="logo">CS2 CASES</div>
+ <div class="balance">🪙 <span id="coins">10000</span></div>
+</header>
 
-\<div class="app">
+<h2>Открытие кейсов</h2>
 
-\<header>
-&#x20;\<div class="logo">CS2 CASES\</div>
-&#x20;\<div class="balance">🪙 \<span id="coins">10000\</span>\</div>
-\</header>
+<div class="case">
+ <div class="case-icon">📦</div>
+ <h2>Начальный кейс</h2>
+ <p class="muted">Попробуй получить редкий скин!</p>
+ <p>Стоимость: 500 монет</p>
+ <button class="open" id="openBtn" onclick="openCase()">
+  ОТКРЫТЬ КЕЙС
+ </button>
+</div>
 
-\<h2>Открытие кейсов\</h2>
+<div class="roulette-wrap" id="rouletteWrap">
+ <div class="roulette" id="roulette"></div>
+</div>
 
-\<div class="case">
-&#x20;\<div class="case-icon">📦\</div>
-&#x20;\<h2>Начальный кейс\</h2>
-&#x20;\<p class="muted">Попробуй получить редкий скин!\</p>
-&#x20;\<p>Стоимость: 500 монет\</p>
+<div class="result" id="result">
+ <p>ТЕБЕ ВЫПАЛО:</p>
+ <div class="result-item" id="skin"></div>
+ <h3 id="rarity"></h3>
+ <p id="price"></p>
+ <button onclick="closeResult()">Продолжить</button>
+</div>
 
-&#x20;\<button class="open" id="openBtn" onclick="openCase()">
-&#x20;ОТКРЫТЬ КЕЙС
-&#x20;\</button>
-\</div>
+<nav>
+ <button onclick="showInventory()">🎒 Инвентарь</button>
+ <button onclick="dailyBonus()">🎁 Бонус</button>
+</nav>
 
-\<div class="roulette-wrap" id="rouletteWrap">
-&#x20;\<div class="roulette" id="roulette">\</div>
-\</div>
+<div id="inventory"></div>
+</div>
 
-\<div class="result" id="result">
-&#x20;\<p>ТЕБЕ ВЫПАЛО:\</p>
-&#x20;\<div class="result-item" id="skin">\</div>
-&#x20;\<h3 id="rarity">\</h3>
-&#x20;\<p id="price">\</p>
-&#x20;\<button onclick="closeResult()">Продолжить\</button>
-\</div>
+<script>
 
-\<nav>
-&#x20;\<button onclick="showInventory()">🎒 Инвентарь\</button>
-&#x20;\<button onclick="dailyBonus()">🎁 Бонус\</button>
-\</nav>
+// СОХРАНЕНИЕ И ЗАГРУЗКА
 
-\<div id="inventory">\</div>
-
-\</div>
-
-\<script>
-
-// =================================
-// СОХРАНЕНИЕ И ЗАГРУЗКА ИГРЫ
-// =================================
-
-const SAVE_KEY = "cs2_case_simulator_save_v1";
+const SAVE_KEY = "cs2_case_simulator_save_v2";
 
 function loadGame(){
-&#x20;try{
-&#x20; const data = JSON.parse(localStorage.getItem(SAVE_KEY));
+ try{
+  const data = JSON.parse(localStorage.getItem(SAVE_KEY));
 
-&#x20; if(data && typeof data === "object"){
-&#x20;  return {
-&#x20;   coins: Number.isFinite(data.coins) ? Math.max(0,data.coins) : 10000,
-&#x20;   inventory: Array.isArray(data.inventory) ? data.inventory : [],
-&#x20;   bonusDate: typeof data.bonusDate === "string" ? data.bonusDate : ""
-&#x20;  };
-&#x20; }
-&#x20;}catch(e){
-&#x20; console.warn("Не удалось загрузить сохранение",e);
-&#x20;}
+  if(data && typeof data === "object"){
+   return {
+    coins: Number.isFinite(data.coins) ? Math.max(0,data.coins) : 10000,
+    inventory: Array.isArray(data.inventory) ? data.inventory : [],
+    bonusDate: typeof data.bonusDate === "string" ? data.bonusDate : ""
+   };
+  }
+ }catch(error){
+  console.log("Ошибка загрузки сохранения",error);
+ }
 
-&#x20;return {
-&#x20; coins:10000,
-&#x20; inventory:[],
-&#x20; bonusDate:""
-&#x20;};
+ return {
+  coins:10000,
+  inventory:[],
+  bonusDate:""
+ };
 }
 
-let saved = loadGame();
+const saved = loadGame();
 
 let coins = saved.coins;
 let inventory = saved.inventory;
@@ -89,278 +159,212 @@ let bonusDate = saved.bonusDate;
 let spinning = false;
 
 function saveGame(){
-&#x20;try{
-&#x20; localStorage.setItem(SAVE_KEY,JSON.stringify({
-&#x20;  coins\:coins,
-&#x20;  inventory\:inventory,
-&#x20;  bonusDate\:bonusDate
-&#x20; }));
-&#x20;}catch(e){
-&#x20; console.error("Не удалось сохранить игру",e);
-&#x20;}
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify({
+   coins:coins,
+   inventory:inventory,
+   bonusDate:bonusDate
+  }));
+ }catch(error){
+  console.log("Ошибка сохранения",error);
+ }
 }
 
 function updateBalance(){
-&#x20;document.getElementById("coins").textContent = coins;
+ document.getElementById("coins").textContent = coins;
 }
 
 updateBalance();
 
 
-// =================================
-// ДАТА ДЛЯ ЕЖЕДНЕВНОГО БОНУСА
-// =================================
+// ДАТА
 
 function getToday(){
-&#x20;const d = new Date();
-&#x20;const year = d.getFullYear();
-&#x20;const month = String(d.getMonth()+1).padStart(2,"0");
-&#x20;const day = String(d.getDate()).padStart(2,"0");
-
-&#x20;return \`${year}-${month}-${day}\`;
+ const d = new Date();
+ const year = d.getFullYear();
+ const month = String(d.getMonth()+1).padStart(2,"0");
+ const day = String(d.getDate()).padStart(2,"0");
+ return year+"-"+month+"-"+day;
 }
 
 
-// =================================
-// ПРЕДМЕТЫ
-// =================================
+// СКИНЫ
 
 const skins=[
-&#x20;{
-&#x20; name:"Glock-18 | Candy",
-&#x20; rarity:"Обычный",
-&#x20; price:100,
-&#x20; weight:45,
-&#x20; emoji:"🔫",
-&#x20; type:"common"
-&#x20;},
-&#x20;{
-&#x20; name:"AK-47 | Blue",
-&#x20; rarity:"Армейское",
-&#x20; price:300,
-&#x20; weight:30,
-&#x20; emoji:"🔫",
-&#x20; type:"rare"
-&#x20;},
-&#x20;{
-&#x20; name:"AWP | Purple",
-&#x20; rarity:"Запрещённое",
-&#x20; price:800,
-&#x20; weight:15,
-&#x20; emoji:"🎯",
-&#x20; type:"epic"
-&#x20;},
-&#x20;{
-&#x20; name:"M4A1-S | Neon",
-&#x20; rarity:"Засекреченное",
-&#x20; price:2000,
-&#x20; weight:7,
-&#x20; emoji:"🔫",
-&#x20; type:"legendary"
-&#x20;},
-&#x20;{
-&#x20; name:"Karambit | Gold",
-&#x20; rarity:"Тайное",
-&#x20; price:8000,
-&#x20; weight:3,
-&#x20; emoji:"🔪",
-&#x20; type:"knife"
-&#x20;}
+ {name:"Glock-18 | Candy",rarity:"Обычный",price:100,weight:45,emoji:"🔫",type:"common"},
+ {name:"AK-47 | Blue",rarity:"Армейское",price:300,weight:30,emoji:"🔫",type:"rare"},
+ {name:"AWP | Purple",rarity:"Запрещённое",price:800,weight:15,emoji:"🎯",type:"epic"},
+ {name:"M4A1-S | Neon",rarity:"Засекреченное",price:2000,weight:7,emoji:"🔫",type:"legendary"},
+ {name:"Karambit | Gold",rarity:"Тайное",price:8000,weight:3,emoji:"🔪",type:"knife"}
 ];
 
-
-// =================================
-// ВЫБОР СЛУЧАЙНОГО СКИНА
-// =================================
-
 function getRandomSkin(){
-&#x20;let roll = Math.random()\*100;
-&#x20;let total = 0;
+ let roll = Math.random()*100;
+ let total = 0;
 
-&#x20;for(let s of skins){
-&#x20; total += s.weight;
+ for(const s of skins){
+  total += s.weight;
+  if(roll < total) return {...s};
+ }
 
-&#x20; if(roll < total){
-&#x20;  return {...s};
-&#x20; }
-&#x20;}
-
-&#x20;return {...skins[0]};
+ return {...skins[0]};
 }
 
 
-// =================================
-// КАРТОЧКА РУЛЕТКИ
-// =================================
+// КАРТОЧКИ РУЛЕТКИ
 
 function makeCard(item){
-&#x20;return \`
-&#x20;\<div class="roulette-card ${item.type}">
-&#x20; \<div class="emoji">${item.emoji}\</div>
-&#x20; \<b>${item.name}\</b>
-&#x20; \<small>${item.rarity}\</small>
-&#x20;\</div>
-&#x20;\`;
+ return `
+ <div class="roulette-card ${item.type}">
+  <div class="emoji">${item.emoji}</div>
+  <b>${item.name}</b>
+  <small>${item.rarity}</small>
+ </div>`;
 }
 
 
-// =================================
 // ОТКРЫТИЕ КЕЙСА
-// =================================
 
 function openCase(){
+ if(spinning) return;
 
-&#x20;if(spinning)return;
+ if(coins < 500){
+  alert("Недостаточно монет!");
+  return;
+ }
 
-&#x20;if(coins < 500){
-&#x20; alert("Недостаточно монет!");
-&#x20; return;
-&#x20;}
+ spinning = true;
 
-&#x20;spinning = true;
+ coins -= 500;
+ updateBalance();
+ saveGame();
 
-&#x20;coins -= 500;
-&#x20;updateBalance();
-&#x20;saveGame();
+ const button = document.getElementById("openBtn");
+ button.disabled = true;
 
-&#x20;document.getElementById("openBtn").disabled = true;
-&#x20;document.getElementById("result").style.display = "none";
+ document.getElementById("result").style.display = "none";
 
-&#x20;const winner = getRandomSkin();
+ const winner = getRandomSkin();
+ const roulette = document.getElementById("roulette");
+ const wrap = document.getElementById("rouletteWrap");
 
-&#x20;const roulette = document.getElementById("roulette");
-&#x20;const wrap = document.getElementById("rouletteWrap");
+ const winningIndex = 35;
+ const items = [];
 
-&#x20;const winningIndex = 35;
-&#x20;const items = [];
+ for(let i=0;i<55;i++){
+  items.push(i === winningIndex ? winner : getRandomSkin());
+ }
 
-&#x20;for(let i=0;i<55;i++){
-&#x20; items.push(i===winningIndex ? winner : getRandomSkin());
-&#x20;}
+ roulette.style.transition = "none";
+ roulette.style.transform = "translateX(0)";
+ roulette.innerHTML = items.map(makeCard).join("");
 
-&#x20;roulette.style.transition = "none";
-&#x20;roulette.style.transform = "translateX(0)";
-&#x20;roulette.innerHTML = items.map(makeCard).join("");
+ wrap.style.display = "block";
 
-&#x20;wrap.style.display = "block";
+ requestAnimationFrame(()=>{
+  requestAnimationFrame(()=>{
+   const cardWidth = 140;
+   const target = wrap.clientWidth/2 -
+    (winningIndex*cardWidth+65);
 
-&#x20;requestAnimationFrame(()=>{
-&#x20; requestAnimationFrame(()=>{
+   roulette.style.transition =
+    "transform 5.5s cubic-bezier(0.10,0.65,0.08,1)";
 
-&#x20;  const cardWidth = 140;
-&#x20;  const target = wrap.clientWidth/2 -
-&#x20;   (winningIndex\*cardWidth+65);
+   roulette.style.transform = `translateX(${target}px)`;
+  });
+ });
 
-&#x20;  roulette.style.transition =
-&#x20;   "transform 5.5s cubic-bezier(0.10,0.65,0.08,1)";
+ let finished = false;
 
-&#x20;  roulette.style.transform = \`translateX(${target}px)\`;
+ function finish(){
+  if(finished) return;
+  finished = true;
 
-&#x20; });
-&#x20;});
+  roulette.removeEventListener("transitionend",onTransitionEnd);
 
-&#x20;roulette.addEventListener("transitionend",function finish(event){
+  inventory.push(winner);
+  saveGame();
 
-&#x20; if(event.propertyName !== "transform")return;
+  document.getElementById("skin").textContent = winner.name;
+  document.getElementById("rarity").textContent = winner.rarity;
+  document.getElementById("price").textContent =
+   "Цена: "+winner.price+" монет";
 
-&#x20; roulette.removeEventListener("transitionend",finish);
+  document.getElementById("result").style.display = "block";
 
-&#x20; inventory.push(winner);
+  spinning = false;
+ }
 
-&#x20; saveGame();
+ function onTransitionEnd(event){
+  if(event.propertyName === "transform"){
+   finish();
+  }
+ }
 
-&#x20; document.getElementById("skin").textContent = winner.name;
-&#x20; document.getElementById("rarity").textContent = winner.rarity;
-&#x20; document.getElementById("price").textContent =
-&#x20;  "Цена: "+winner.price+" монет";
+ roulette.addEventListener("transitionend",onTransitionEnd);
 
-&#x20; document.getElementById("result").style.display = "block";
-
-&#x20; spinning = false;
-
-&#x20;});
-
+ // Запасной вариант на случай, если телефон не отправит transitionend.
+ setTimeout(()=>{
+  if(spinning) finish();
+ },6500);
 }
 
 
-// =================================
 // ЗАКРЫТИЕ РЕЗУЛЬТАТА
-// =================================
 
 function closeResult(){
-
-&#x20;document.getElementById("result").style.display = "none";
-&#x20;document.getElementById("openBtn").disabled = false;
-
+ document.getElementById("result").style.display = "none";
+ document.getElementById("openBtn").disabled = false;
 }
 
 
-// =================================
 // ИНВЕНТАРЬ
-// =================================
 
 function showInventory(){
+ const box = document.getElementById("inventory");
 
-&#x20;const box = document.getElementById("inventory");
+ box.innerHTML = "<h2>🎒 Твой инвентарь</h2>";
 
-&#x20;box.innerHTML = \`
-&#x20;\<div class="inventory-title">
-&#x20; \<h2>🎒 Твой инвентарь\</h2>
-&#x20; \<span>${inventory.length} предметов\</span>
-&#x20;\</div>
-&#x20;\`;
+ if(inventory.length === 0){
+  box.innerHTML += "<p>Пока пусто. Открой первый кейс!</p>";
+  return;
+ }
 
-&#x20;if(inventory.length === 0){
-&#x20; box.innerHTML += "\<p>Пока пусто. Открой первый кейс!\</p>";
-&#x20; return;
-&#x20;}
-
-&#x20;inventory.forEach(item=>{
-
-&#x20; box.innerHTML += \`
-&#x20; \<div class="item">
-&#x20;  \<b>${item.emoji || "🔫"} ${item.name}\</b>\<br>
-&#x20;  ${item.rarity}\<br>
-&#x20;  ${item.price} монет
-&#x20; \</div>
-&#x20; \`;
-
-&#x20;});
-
+ inventory.forEach(item=>{
+  box.innerHTML += `
+   <div class="item">
+    <b>${item.emoji || "🔫"} ${item.name}</b><br>
+    ${item.rarity}<br>
+    ${item.price} монет
+   </div>`;
+ });
 }
 
 
-// =================================
 // ЕЖЕДНЕВНЫЙ БОНУС
-// =================================
 
 function dailyBonus(){
+ const today = getToday();
 
-&#x20;const today = getToday();
+ if(bonusDate === today){
+  alert("Сегодня бонус уже получен!");
+  return;
+ }
 
-&#x20;if(bonusDate === today){
-&#x20; alert("Сегодня бонус уже получен!");
-&#x20; return;
-&#x20;}
+ bonusDate = today;
+ coins += 1000;
 
-&#x20;bonusDate = today;
-&#x20;coins += 1000;
+ updateBalance();
+ saveGame();
 
-&#x20;updateBalance();
-&#x20;saveGame();
-
-&#x20;alert("Поздравляем! +1000 монет");
-
+ alert("Поздравляем! +1000 монет");
 }
 
 
-// =================================
-// АВТОСОХРАНЕНИЕ ПРИ УХОДЕ
-// =================================
+// ДОПОЛНИТЕЛЬНОЕ СОХРАНЕНИЕ
 
-window\.addEventListener("pagehide",saveGame);
+window.addEventListener("pagehide",saveGame);
 
-\</script>
-
-\</body>
-\</html>
+</script>
+</body>
+</html>
