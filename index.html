@@ -1,341 +1,97 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b0d14">
-<title>CS2 Case Simulator</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b12"><title>CS2 Case Simulator</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b0d14;color:#fff;font-family:Arial,sans-serif;padding:20px}
-.app{max-width:520px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.logo{font-size:21px;font-weight:900;color:#b38aff}
-.balance{background:#202334;padding:12px 16px;border-radius:12px;color:#ffd36b;font-weight:bold;white-space:nowrap}
-h2{margin-top:30px}
-.cases{display:grid;grid-template-columns:1fr;gap:13px}
-.case{background:linear-gradient(145deg,#282044,#111827);border:1px solid #554078;border-radius:17px;padding:17px;display:flex;align-items:center;gap:14px}
-.case.selected{border:2px solid #b38aff;background:linear-gradient(145deg,#38245c,#171c2b)}
-.case-icon{font-size:45px;min-width:55px;text-align:center}
-.case-info{flex:1}
-.case-info h3{margin:0 0 7px;font-size:16px}
-.case-info p{margin:4px 0;font-size:12px;color:#aaa}
-.case-price{color:#ffd36b!important;font-weight:bold;font-size:14px!important}
-button{border:0;border-radius:11px;padding:13px;background:#8955ef;color:#fff;font-size:14px;font-weight:bold;cursor:pointer}
-.select-btn{width:100%;margin-top:10px}
-.open{width:100%;margin-top:15px;font-size:16px;padding:15px}
-button:disabled{opacity:.5;cursor:default}
-.muted{color:#999;font-size:13px}
-.selected-case{background:#191d2b;border:1px solid #393d51;padding:16px;border-radius:14px;margin-top:18px;text-align:center}
-.selected-case h3{margin:5px 0 8px}
-.selected-case .big-icon{font-size:48px}
-.roulette-wrap{display:none;margin-top:22px;padding:15px 0;background:#111522;border:1px solid #34394e;border-radius:15px;overflow:hidden;position:relative}
-.roulette-wrap:before{content:"";position:absolute;z-index:3;top:0;bottom:0;left:50%;width:3px;background:#ffd36b;transform:translateX(-50%);box-shadow:0 0 12px #ffd36b;pointer-events:none}
-.roulette{display:flex;gap:10px;width:max-content;transform:translateX(0)}
-.roulette-card{width:130px;height:135px;flex-shrink:0;background:#202638;border:1px solid #454d64;border-radius:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:7px;overflow:hidden}
-.roulette-card img{width:112px;height:72px;object-fit:contain;display:block;margin-bottom:5px}
-.roulette-card b{font-size:10px;line-height:1.25}
-.roulette-card small{font-size:10px;color:#aaa;margin-top:4px}
-.common{border-bottom:4px solid #aaa}
-.rare{border-bottom:4px solid #4b9cff}
-.epic{border-bottom:4px solid #bd65ff}
-.legendary{border-bottom:4px solid #ffbd42}
-.knife{border-bottom:4px solid #ff5555}
-.result{margin-top:20px;text-align:center;background:#191d2b;padding:20px;border-radius:15px;display:none}
-.result h2{margin:12px 0}
-.result-item{font-size:20px;font-weight:bold}
-.result-image{width:100%;max-width:280px;height:145px;object-fit:contain;display:block;margin:8px auto}
-#inventory{margin-top:20px}
-.item{background:#1b2030;padding:14px;border-radius:12px;margin:10px 0;display:grid;grid-template-columns:105px 1fr;gap:12px;align-items:center}
-.item-image{width:105px;height:82px;object-fit:contain;background:#111522;border-radius:9px}
-.item-name{font-weight:bold;font-size:14px;margin-bottom:7px}
-.item-info{color:#aaa;font-size:12px;margin-bottom:10px;line-height:1.5}
-.sell-btn{width:100%;background:#238b62;padding:11px;font-size:13px}
-.inventory-title{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.inventory-title h2{margin-top:25px}
-.inventory-count{color:#ffd36b;font-size:13px}
-nav{display:flex;gap:8px;margin-top:25px}
-nav button{flex:1;padding:12px 5px;font-size:12px}
-.image-note{color:#777;font-size:10px;text-align:center;margin-top:16px;line-height:1.4}
-@media(max-width:370px){
- body{padding:12px}
- .case{padding:12px;gap:8px}
- .case-icon{font-size:35px;min-width:42px}
- .case-info h3{font-size:14px}
- .item{grid-template-columns:88px 1fr;padding:10px;gap:9px}
- .item-image{width:88px;height:75px}
-}
-</style>
-</head>
-<body>
-<div class="app">
-<header>
- <div class="logo">CS2 CASES</div>
- <div class="balance">🪙 <span id="coins">10000</span></div>
-</header>
-
-<h2>📦 Выбери кейс</h2>
-<div class="cases">
- <div class="case selected" id="case-starter">
-  <div class="case-icon">📦</div>
-  <div class="case-info">
-   <h3>Начальный кейс</h3>
-   <p>Для начинающих игроков</p>
-   <p class="case-price">🪙 500 монет</p>
-   <button class="select-btn" onclick="selectCase('starter')">Выбрать кейс</button>
-  </div>
- </div>
- <div class="case" id="case-premium">
-  <div class="case-icon">🎁</div>
-  <div class="case-info">
-   <h3>Продвинутый кейс</h3>
-   <p>Больше шансов на редкий скин</p>
-   <p class="case-price">🪙 1 500 монет</p>
-   <button class="select-btn" onclick="selectCase('premium')">Выбрать кейс</button>
-  </div>
- </div>
- <div class="case" id="case-elite">
-  <div class="case-icon">💎</div>
-  <div class="case-info">
-   <h3>Элитный кейс</h3>
-   <p>Шанс получить самые дорогие предметы</p>
-   <p class="case-price">🪙 5 000 монет</p>
-   <button class="select-btn" onclick="selectCase('elite')">Выбрать кейс</button>
-  </div>
- </div>
+:root{--bg:#090b12;--panel:#141927;--panel2:#1b2233;--line:#2b3449;--purple:#a879ff;--gold:#ffd36b;--muted:#9ba5ba;--green:#42c995}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#292044 0,#090b12 48%);color:#f5f6fb;font:14px Arial,sans-serif;min-height:100vh}
+button{border:0;border-radius:12px;padding:12px 15px;background:linear-gradient(135deg,#a879ff,#7043d2);color:white;font-weight:800;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+.app{max-width:980px;margin:auto;padding:18px 16px 100px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{font-weight:1000;font-size:21px;letter-spacing:1px;color:#c5a5ff}.wallet{background:#211d31;border:1px solid #554078;padding:11px 15px;border-radius:13px;color:var(--gold);font-weight:900}
+.hero{background:linear-gradient(115deg,#201a35,#151b2a 65%,#28203a);border:1px solid #493767;border-radius:20px;padding:22px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden}.hero h1{font-size:clamp(23px,5vw,36px);margin:0 0 8px}.hero p{color:#b4b1c6;margin:0;line-height:1.5}.hero-art{font-size:75px;filter:drop-shadow(0 10px 20px #0008)}
+.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:7px;margin:12px 0 18px}.tab{background:#171d2b;color:#b9c1d2;border:1px solid var(--line);white-space:nowrap}.tab.active{background:#32244e;border-color:#8058bd;color:white}
+h2{font-size:21px;margin:22px 0 14px}.sub{color:var(--muted);font-size:12px;margin-top:-8px;margin-bottom:15px}
+.case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px}.case-card{background:linear-gradient(150deg,#1c2333,#121725);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;transition:.18s;min-width:0}.case-card:hover{transform:translateY(-2px);border-color:#8761c4}.case-card.selected{border:1px solid var(--purple);box-shadow:0 0 0 1px #a879ff35}.case-art{height:112px;display:grid;place-items:center;font-size:66px;background:radial-gradient(ellipse,#44345d,#1b2030 70%);border-radius:12px;margin-bottom:12px}.case-name{font-weight:900;font-size:14px;min-height:32px}.case-meta{color:var(--muted);font-size:11px;margin:7px 0 12px}.case-bottom{display:flex;align-items:center;justify-content:space-between;color:var(--gold);font-weight:900}.case-bottom button{padding:9px 11px;font-size:11px}
+.panel{background:linear-gradient(145deg,#191f2e,#111622);border:1px solid var(--line);border-radius:17px;padding:17px;margin:15px 0}.open-head{display:flex;align-items:center;gap:15px}.open-art{font-size:56px;width:86px;height:86px;display:grid;place-items:center;background:#28213a;border-radius:14px}.open-head h2{margin:0 0 6px}.price{color:var(--gold);font-weight:900}.open-btn{width:100%;margin-top:15px;font-size:15px;padding:15px}
+.roulette-wrap{display:none;overflow:hidden;position:relative;background:#0d111b;border:1px solid #3a4053;border-radius:15px;padding:12px 0;margin-top:16px}.roulette-wrap:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--gold);box-shadow:0 0 14px var(--gold)}.roulette{display:flex;gap:9px;width:max-content;transform:translateX(0)}.drop{width:124px;height:124px;flex-shrink:0;border:1px solid #39445b;border-bottom:4px solid var(--rarity);background:#1b2232;border-radius:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:7px}.drop .weapon{font-size:39px;margin-bottom:7px}.drop b{font-size:10px;line-height:1.25}.drop small{color:#aab3c5;font-size:9px;margin-top:4px}
+.r-milspec{--rarity:#7ba7ff}.r-restricted{--rarity:#8b65ff}.r-classified{--rarity:#d66bff}.r-covert{--rarity:#f34d65}.r-rare{--rarity:#e9c85d}
+.result{text-align:center;display:none}.result .prize{font-size:21px;font-weight:900;margin:8px}.result .bigweapon{font-size:90px}
+.inventory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:11px}.inv-item{background:#171e2c;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center}.inv-icon{height:72px;border-radius:10px;background:#25223a;display:grid;place-items:center;font-size:42px}.inv-name{font-weight:900;font-size:12px;line-height:1.3}.inv-desc{font-size:11px;color:var(--muted);margin:5px 0 8px}.sell{background:#197a5c;padding:9px;width:100%;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#1a2030;border-radius:12px;padding:12px}.stat b{display:block;color:var(--gold);font-size:18px}.stat span{font-size:10px;color:var(--muted)}
+.hidden{display:none!important}.muted{color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:30px 12px;background:#141a27;border-radius:14px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#0d111bf2;backdrop-filter:blur(15px);border-top:1px solid #30394c;display:flex;justify-content:center;gap:5px;padding:9px max(8px,calc((100vw - 700px)/2)) calc(9px + env(safe-area-inset-bottom));z-index:10}.bottom-nav button{flex:1;max-width:150px;background:transparent;color:#9da7bb;padding:9px 4px;font-size:10px}.bottom-nav button.active{background:#2b2140;color:#e5d7ff}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.secondary{background:#30384a}.gold{color:var(--gold)}.notice{font-size:11px;color:#818ba0;line-height:1.5;margin-top:14px}
+input,select{background:#111725;color:#fff;border:1px solid var(--line);border-radius:10px;padding:11px;width:100%}
+@media(max-width:500px){.app{padding:13px 11px 95px}.hero{padding:17px}.hero-art{font-size:55px}.case-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.case-card{padding:10px}.case-art{height:88px;font-size:53px}.case-name{font-size:12px}.case-bottom{font-size:12px}.case-bottom button{padding:8px}.stats{gap:6px}.stat{padding:9px}.stat b{font-size:15px}}
+</style></head>
+<body><main class="app">
+<header class="top"><div class="brand">CS2 CASE SIMULATOR</div><div class="wallet">₽ <span id="balance">10 000</span></div></header>
+<section class="hero"><div><h1>Твоя коллекция начинается здесь</h1><p>Открывай кейсы, собирай редкие скины<br>и создавай собственную коллекцию.</p></div><div class="hero-art">🎁</div></section>
+<div class="tabs" id="tabs">
+<button class="tab active" data-page="cases">Кейсы</button><button class="tab" data-page="inventory">Инвентарь</button><button class="tab" data-page="upgrade">Апгрейд</button><button class="tab" data-page="contracts">Контракты</button><button class="tab" data-page="bonus">Бонус</button>
 </div>
-
-<div class="selected-case">
- <div class="big-icon" id="selectedIcon">📦</div>
- <h3 id="selectedName">Начальный кейс</h3>
- <p class="muted" id="selectedDescription">Классический кейс</p>
- <button class="open" id="openBtn" onclick="openCase()">ОТКРЫТЬ ЗА 500 🪙</button>
-</div>
-
-<div class="roulette-wrap" id="rouletteWrap">
- <div class="roulette" id="roulette"></div>
-</div>
-
-<div class="result" id="result">
- <p>ТЕБЕ ВЫПАЛО:</p>
- <img class="result-image" id="resultImage" alt="Выпавший скин">
- <div class="result-item" id="skin"></div>
- <h3 id="rarity"></h3>
- <p id="price"></p>
- <button onclick="closeResult()">Продолжить</button>
-</div>
-
-<nav>
- <button onclick="showInventory()">🎒 Инвентарь</button>
- <button onclick="dailyBonus()">🎁 Бонус</button>
-</nav>
-<div id="inventory"></div>
-<p class="image-note">Изображения оружия используются как визуальные превью предметов.</p>
-</div>
-
+<section id="page-cases">
+<h2>Каталог кейсов</h2><p class="sub">Выбирай кейс и открывай его за виртуальные рубли. Ключи не нужны.</p>
+<div class="case-grid" id="caseGrid"></div>
+<div class="panel hidden" id="openPanel">
+<div class="open-head"><div class="open-art" id="openArt">📦</div><div><h2 id="openName">Кейс</h2><div class="muted" id="openDesc"></div><div class="price" id="openPrice"></div></div></div>
+<button class="open-btn" id="openButton">ОТКРЫТЬ КЕЙС</button>
+<div class="roulette-wrap" id="rouletteWrap"><div class="roulette" id="roulette"></div></div>
+<div class="result" id="result"><div class="bigweapon" id="resultIcon">🔫</div><div class="muted">ТЕБЕ ВЫПАЛО</div><div class="prize" id="resultName"></div><div id="resultRarity" class="muted"></div><div class="gold" id="resultValue"></div><button style="margin-top:13px" id="continueButton">Продолжить</button></div>
+</div></section>
+<section id="page-inventory" class="hidden"><h2>Инвентарь</h2><div class="stats"><div class="stat"><b id="invCount">0</b><span>Предметов</span></div><div class="stat"><b id="invValue">0 ₽</b><span>Стоимость</span></div><div class="stat"><b id="invBest">—</b><span>Лучший дроп</span></div></div><div style="height:14px"></div><div id="inventoryGrid" class="inventory-grid"></div></section>
+<section id="page-upgrade" class="hidden"><h2>Апгрейд скинов</h2><p class="sub">Выбери предмет из инвентаря и цель дороже него. Чем выше цель, тем ниже шанс.</p><div class="panel"><label class="muted">Твой предмет</label><select id="upgradeSource"></select><div style="height:12px"></div><label class="muted">Целевой предмет</label><select id="upgradeTarget"></select><div class="stats" style="margin-top:13px"><div class="stat"><b id="upgradeChance">—</b><span>Шанс</span></div><div class="stat"><b id="upgradeCost">—</b><span>Стоимость</span></div><div class="stat"><b id="upgradeReward">—</b><span>Цель</span></div></div><button id="upgradeButton" style="width:100%;margin-top:14px">ПОПРОБОВАТЬ АПГРЕЙД</button><p class="notice">При неудаче исходный предмет сгорает. Апгрейд использует только виртуальные предметы.</p></div></section>
+<section id="page-contracts" class="hidden"><h2>Контракты обмена</h2><p class="sub">Объедини 5 предметов в один новый случайный предмет.</p><div class="panel"><div id="contractList" class="muted">Добавь предметы из инвентаря.</div><button id="contractButton" style="width:100%;margin-top:14px">ОБМЕНЯТЬ 5 ПРЕДМЕТОВ</button></div></section>
+<section id="page-bonus" class="hidden"><h2>Ежедневный бонус</h2><div class="panel" style="text-align:center"><div style="font-size:60px">🎁</div><h2>Бесплатные виртуальные рубли</h2><p class="muted">Заходи каждый день и забирай награду.</p><div class="price" style="font-size:25px;margin:15px">+1 000 ₽</div><button id="bonusButton" style="width:100%">ЗАБРАТЬ БОНУС</button><p class="notice" id="bonusStatus"></p></div></section>
+<p class="notice">Все цены и балансы в этой игре виртуальные. Они не являются ценами Steam и не дают возможности вывода денег. Рыночные значения кейсов указаны как ориентировочные игровые цены и требуют периодического обновления.</p>
+</main>
+<nav class="bottom-nav"><button class="active" data-page="cases">📦<br>Кейсы</button><button data-page="inventory">🎒<br>Инвентарь</button><button data-page="upgrade">⬆️<br>Апгрейд</button><button data-page="contracts">🔁<br>Контракты</button><button data-page="bonus">🎁<br>Бонус</button></nav>
 <script>
-// Сохранение оставлено совместимым с предыдущей версией.
-const SAVE_KEY = "cs2_case_simulator_save_v2";
-
-function loadGame(){
- try{
-  const data = JSON.parse(localStorage.getItem(SAVE_KEY));
-  if(data && typeof data === "object"){
-   return {
-    coins:Number.isFinite(data.coins) ? Math.max(0,data.coins) : 10000,
-    inventory:Array.isArray(data.inventory) ? data.inventory : [],
-    bonusDate:typeof data.bonusDate === "string" ? data.bonusDate : ""
-   };
-  }
- }catch(error){console.log("Ошибка загрузки",error)}
- return {coins:10000,inventory:[],bonusDate:""};
-}
-
-const saved = loadGame();
-let coins = saved.coins;
-let inventory = saved.inventory;
-let bonusDate = saved.bonusDate;
-let spinning = false;
-
-function saveGame(){
- try{
-  localStorage.setItem(SAVE_KEY,JSON.stringify({coins,inventory,bonusDate}));
- }catch(error){console.log("Ошибка сохранения",error)}
-}
-function updateBalance(){
- document.getElementById("coins").textContent = coins.toLocaleString("ru-RU");
-}
-updateBalance();
-
-// Три кейса и их прежние шансы выпадения.
-const cases = {
- starter:{name:"Начальный кейс",icon:"📦",price:500,description:"Классический кейс",weights:[45,30,15,7,3]},
- premium:{name:"Продвинутый кейс",icon:"🎁",price:1500,description:"Повышенный шанс на редкие предметы",weights:[20,35,25,15,5]},
- elite:{name:"Элитный кейс",icon:"💎",price:5000,description:"Максимальные шансы на дорогие предметы",weights:[5,15,30,30,20]}
-};
-let selectedCase = "starter";
-
-function selectCase(id){
- if(spinning || !cases[id]) return;
- selectedCase = id;
- document.querySelectorAll(".case").forEach(el=>el.classList.remove("selected"));
- document.getElementById("case-"+id).classList.add("selected");
- const item = cases[id];
- document.getElementById("selectedIcon").textContent = item.icon;
- document.getElementById("selectedName").textContent = item.name;
- document.getElementById("selectedDescription").textContent = item.description;
- document.getElementById("openBtn").textContent = "ОТКРЫТЬ ЗА "+item.price.toLocaleString("ru-RU")+" 🪙";
-}
-
-// Картинки соответствуют типу оружия и визуальному оформлению предмета.
-// URL изображений проверены по каталогу CS2-рендеров specs.gg.
-const skins = [
- {name:"Glock-18 | Candy",rarity:"Обычный",price:100,emoji:"🔫",type:"common",image:"https://specs.gg/assets/img/cs2_skins/Glock-18/Candy%20Apple.png"},
- {name:"AK-47 | Blue",rarity:"Армейское",price:300,emoji:"🔫",type:"rare",image:"https://specs.gg/assets/img/cs2_skins/AK-47/Blue%20Laminate.png"},
- {name:"AWP | Purple",rarity:"Запрещённое",price:800,emoji:"🎯",type:"epic",image:"https://specs.gg/assets/img/cs2_skins/AWP/Capillary.png"},
- {name:"M4A1-S | Neon",rarity:"Засекреченное",price:2000,emoji:"🔫",type:"legendary",image:"https://specs.gg/assets/img/cs2_skins/M4A1-S/Golden%20Coil.png"},
- {name:"Karambit | Gold",rarity:"Тайное",price:8000,emoji:"🔪",type:"knife",image:"https://specs.gg/assets/img/cs2_skins/Karambit/Gamma%20Doppler%20Phase%201.png"}
+const SAVE_KEY="cs2_case_simulator_save_v2";
+const rarityNames={milspec:"Армейское",restricted:"Запрещённое",classified:"Засекреченное",covert:"Тайное",rare:"Особо редкое"};
+const rarityWeights=[{key:"milspec",weight:79.92},{key:"restricted",weight:16},{key:"classified",weight:3.2},{key:"covert",weight:.64},{key:"rare",weight:.24}];
+// Реальные названия кейсов. Цены — игровые ориентиры в ₽, не live-котировки.
+const cases=[
+{id:"kilowatt",name:"Киловатт",price:7,icon:"⚡",desc:"Кейс 2024 года",skins:[["AK-47 | Наследие","covert",3200],["Пять-семь | Разрушение ядра","covert",900],["M4A4 | Мастер-змея","classified",550],["USP-S | Чёрный лотос","classified",420],["AWP | Хроматическая аберрация","restricted",170],["Глок-18 | Гадюка","milspec",35],["MP9 | Утечка","milspec",12]]},
+{id:"revolution",name:"Революция",price:11,icon:"🔥",desc:"Кейс с яркими финишами",skins:[["M4A4 | Тематик","covert",1700],["АК-47 | Выстрел в голову","covert",2600],["AWP | Двойственность","classified",750],["P2000 | Поднятие духов","classified",170],["МП9 | Мрачная угроза","restricted",80],["М4А1-S | Эмфора","restricted",100],["П250 | Ребут","milspec",25]]},
+{id:"dreams",name:"Грёзы и кошмары",price:60,icon:"🌙",desc:"Dreams & Nightmares Case",skins:[["АК-47 | Ночное желание","covert",2200],["МП7 | Призрачная мантия","covert",950],["ФАМАС | Быстрое движение глаз","classified",280],["Двойные Беретты | Мелодрама","classified",160],["М4А1-S | Ночной ужас","restricted",90],["USP-S | Билет в ад","restricted",75],["Пять-семь | Каракули","milspec",20]]},
+{id:"snakebite",name:"Змеиный укус",price:25,icon:"🐍",desc:"Snakebite Case",skins:[["М4А4 | Зубная фея","covert",1100],["USP-S | Чёрный лотос","covert",650],["АК-47 | Элитное снаряжение","classified",220],["П250 | Киберпанцирь","classified",140],["Глок-18 | Латунь","restricted",55],["XM1014 | Поджигатель","restricted",35],["MP9 | Пищевая цепочка","milspec",12]]},
+{id:"fracture",name:"Раскол",price:30,icon:"💥",desc:"Fracture Case",skins:[["АК-47 | Легион Анубиса","covert",1800],["M4A4 | Зубная фея","covert",950],["Desert Eagle | Механо-пушка","classified",350],["Glock-18 | Королева пуль","classified",240],["XM1014 | Энфорсер","restricted",80],["MAC-10 | Океанские мотивы","restricted",55],["P2000 | Кортик","milspec",15]]},
+{id:"prisma",name:"Призма",price:85,icon:"🔮",desc:"Prisma Case",skins:[["M4A4 | Император","covert",3200],["Five-SeveN | Разъярённая толпа","covert",700],["АК-47 | Аквамариновая месть","classified",850],["AUG | Сид Мид","classified",180],["AWP | Без границ","restricted",90],["XM1014 | Легион Анубиса","restricted",60],["П2000 | Океанская пена","milspec",25]]},
+{id:"prisma2",name:"Призма 2",price:80,icon:"🌈",desc:"Prisma 2 Case",skins:[["M4A1-S | Игрок два","covert",2300],["Glock-18 | Королева пуль","covert",1000],["АК-47 | Фантомный вредитель","classified",550],["MAC-10 | Дискотех","classified",230],["AWP | Капилляры","restricted",95],["SG 553 | Тёмнокрыл","restricted",50],["Револьвер R8 | Костяная маска","milspec",18]]},
+{id:"spectrum",name:"Спектр",price:250,icon:"💠",desc:"Spectrum Case",skins:[["АК-47 | Красная линия","covert",2500],["USP-S | Неонуар","covert",1700],["M4A1-S | Механо-пушка","classified",600],["AWP | Пылающий жулик","classified",300],["Глок-18 | Ржавая кошка","restricted",110],["UMP-45 | Мясной бульон","restricted",60],["П250 | Железное покрытие","milspec",20]]},
+{id:"shattered",name:"Расколотая сеть",price:350,icon:"🕸️",desc:"Shattered Web Case",skins:[["AWP | Чёрная сеть","covert",3900],["MAC-10 | Преследователь","covert",3200],["SG 553 | Колония IV","classified",850],["SSG 08 | Кровавый в воде","classified",900],["Tec-9 | Дециматор","classified",600],["АК-47 | Rat Rod","restricted",250],["AUG | Арктический волк","restricted",100],["MP7 | Неоновая облицовка","restricted",90],["P2000 | Обсидиан","restricted",80],["MP5-SD | Кислотная промывка","milspec",30],["Nova | Перо","milspec",25],["SCAR-20 | Рваный","milspec",20]]},
+{id:"glove",name:"Перчаточный",price:800,icon:"🧤",desc:"Glove Case",skins:[["М4А4 | БуZZ Kill","covert",2300],["FAMAS | Механо-пушка","covert",850],["АК-47 | Мраморный градиент","classified",950],["AWP | Дракон-предание","classified",500],["П2000 | Императорский дракон","restricted",160],["Глок-18 | Железная облицовка","restricted",90],["MP7 | Кровавый спорт","milspec",35]]},
+{id:"danger",name:"Опасная зона",price:75,icon:"☢️",desc:"Danger Zone Case",skins:[["АК-47 | Неоновый гонщик","covert",1800],["AWP | Неонуар","covert",1900],["Дезерт Игл | Механо-пушка","classified",450],["UMP-45 | Арктический волк","classified",120],["MP5-SD | Фосфор","restricted",100],["Глок-18 | Оксидное пламя","restricted",40],["М4А4 | Магний","milspec",20]]},
+{id:"fever",name:"Лихорадка",price:50,icon:"🌡️",desc:"Fever Case",skins:[["AWP | Printstream","covert",4500],["Glock-18 | Shinobu","covert",1800],["АК-47 | Пылающая ярость","classified",800],["P90 | Волна","classified",280],["Desert Eagle | Змеиный удар","restricted",180],["UMP-45 | К.О. фабрика","restricted",80],["MP9 | Нексус","milspec",25]]}
 ];
-
-function getRandomSkin(caseId){
- const weights = cases[caseId].weights;
- const roll = Math.random()*100;
- let total = 0;
- for(let i=0;i<skins.length;i++){
-  total += weights[i];
-  if(roll < total) return {...skins[i]};
- }
- return {...skins[0]};
-}
-
-function makeCard(item){
- return `<div class="roulette-card ${item.type}">
-  <img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'">
-  <b>${item.name}</b>
-  <small>${item.rarity}</small>
- </div>`;
-}
-
-function openCase(){
- if(spinning) return;
- const caseData = cases[selectedCase];
- if(coins < caseData.price){
-  alert("Недостаточно монет! Выбери более дешёвый кейс или получи бонус.");
-  return;
- }
- spinning = true;
- coins -= caseData.price;
- updateBalance();
- saveGame();
- document.getElementById("openBtn").disabled = true;
- document.getElementById("result").style.display = "none";
-
- const winner = getRandomSkin(selectedCase);
- const roulette = document.getElementById("roulette");
- const wrap = document.getElementById("rouletteWrap");
- const winningIndex = 35;
- const items = [];
- for(let i=0;i<55;i++) items.push(i === winningIndex ? winner : getRandomSkin(selectedCase));
-
- roulette.style.transition = "none";
- roulette.style.transform = "translateX(0)";
- roulette.innerHTML = items.map(makeCard).join("");
- wrap.style.display = "block";
-
- requestAnimationFrame(()=>{
-  requestAnimationFrame(()=>{
-   const cardWidth = 140;
-   const target = wrap.clientWidth/2 - (winningIndex*cardWidth+65);
-   roulette.style.transition = "transform 5.5s cubic-bezier(0.10,0.65,0.08,1)";
-   roulette.style.transform = `translateX(${target}px)`;
-  });
- });
-
- let finished = false;
- function finish(){
-  if(finished) return;
-  finished = true;
-  roulette.removeEventListener("transitionend",onTransitionEnd);
-  inventory.push(winner);
-  saveGame();
-  document.getElementById("resultImage").src = winner.image;
-  document.getElementById("resultImage").style.display = "block";
-  document.getElementById("skin").textContent = winner.name;
-  document.getElementById("rarity").textContent = winner.rarity;
-  document.getElementById("price").textContent = "Цена: "+winner.price.toLocaleString("ru-RU")+" монет";
-  document.getElementById("result").style.display = "block";
-  spinning = false;
- }
- function onTransitionEnd(event){
-  if(event.propertyName === "transform") finish();
- }
- roulette.addEventListener("transitionend",onTransitionEnd);
- setTimeout(()=>{if(spinning) finish()},6500);
-}
-
-function closeResult(){
- document.getElementById("result").style.display = "none";
- document.getElementById("openBtn").disabled = false;
-}
-
-function showInventory(){
- const box = document.getElementById("inventory");
- box.innerHTML = `<div class="inventory-title">
-  <h2>🎒 Твой инвентарь</h2>
-  <span class="inventory-count">${inventory.length} предметов</span>
- </div>`;
- if(inventory.length === 0){
-  box.innerHTML += "<p>Пока пусто. Открой первый кейс!</p>";
-  return;
- }
- inventory.forEach((item,index)=>{
-  const sellPrice = Math.floor(Number(item.price)*0.7);
-  const image = item.image || ((skins.find(s=>s.name===item.name) || {}).image) || "";
-  box.innerHTML += `<div class="item">
-   <img class="item-image" src="${image}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'">
-   <div>
-    <div class="item-name">${item.emoji || "🔫"} ${item.name}</div>
-    <div class="item-info">${item.rarity}<br>Стоимость: ${Number(item.price).toLocaleString("ru-RU")} монет</div>
-    <button class="sell-btn" onclick="sellSkin(${index})">💰 Продать за ${sellPrice.toLocaleString("ru-RU")} монет</button>
-   </div>
-  </div>`;
- });
-}
-
-function sellSkin(index){
- if(!Number.isInteger(index) || index < 0 || index >= inventory.length) return;
- const item = inventory[index];
- if(!item || !Number.isFinite(Number(item.price))){
-  alert("Не удалось продать этот предмет.");
-  return;
- }
- const sellPrice = Math.floor(Number(item.price)*0.7);
- if(!confirm(`Продать ${item.name} за ${sellPrice} монет?`)) return;
- coins += sellPrice;
- inventory.splice(index,1);
- updateBalance();
- saveGame();
- showInventory();
- alert(`Предмет продан! +${sellPrice} монет`);
-}
-
-function getToday(){
- const d = new Date();
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
-function dailyBonus(){
- const today = getToday();
- if(bonusDate === today){
-  alert("Сегодня бонус уже получен!");
-  return;
- }
- bonusDate = today;
- coins += 1000;
- updateBalance();
- saveGame();
- alert("Поздравляем! +1000 монет");
-}
-window.addEventListener("pagehide",saveGame);
-</script>
-</body>
-</html>
+const rarePool=[["★ Нож | Гамма-градиент","rare",25000],["★ Нож | Мраморный градиент","rare",18000],["★ Перчатки | Лунная ночь","rare",22000]];
+let state=loadState(),selected=null,spinning=false,contractSelection=[];
+function loadState(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));if(d&&typeof d==="object")return{coins:Number.isFinite(d.coins)?d.coins:10000,inventory:Array.isArray(d.inventory)?d.inventory:[],bonusDate:d.bonusDate||"",opened:Number(d.opened)||0};}catch(e){}return{coins:10000,inventory:[],bonusDate:"",opened:0};}
+function save(){localStorage.setItem(SAVE_KEY,JSON.stringify(state));}
+function money(n){return Math.round(n).toLocaleString("ru-RU")+" ₽";}
+function balance(){document.getElementById("balance").textContent=money(state.coins).replace(" ₽","");}
+function allSkins(){return cases.flatMap(c=>c.skins.map(s=>({name:s[0],rarity:s[1],price:s[2],caseName:c.name,icon:"🔫"}))).concat(rarePool.map(s=>({name:s[0],rarity:s[1],price:s[2],caseName:"Редкий специальный предмет",icon:"🔪"})));}
+function chooseDrop(c){if(Math.random()<.0024){const r=rarePool[Math.floor(Math.random()*rarePool.length)];return{name:r[0],rarity:r[1],price:r[2],caseName:c.name,icon:"🔪"};}
+const roll=Math.random()*100;let sum=0,rarity="milspec";for(const x of rarityWeights){sum+=x.weight;if(roll<sum){rarity=x.key;break;}}
+const pool=c.skins.filter(s=>s[1]===rarity);const item=pool.length?pool[Math.floor(Math.random()*pool.length)]:c.skins[Math.floor(Math.random()*c.skins.length)];return{name:item[0],rarity:item[1],price:item[2],caseName:c.name,icon:"🔫"};}
+function rarityClass(r){return"r-"+r;}
+function showPage(page){document.querySelectorAll("main section[id^=page-]").forEach(s=>s.classList.toggle("hidden",s.id!=="page-"+page));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="inventory")renderInventory();if(page==="upgrade")renderUpgrade();if(page==="contracts")renderContracts();if(page==="bonus")renderBonus();window.scrollTo({top:0,behavior:"smooth"});}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function renderCases(){document.getElementById("caseGrid").innerHTML=cases.map(c=>`<article class="case-card ${selected?.id===c.id?"selected":""}" data-case="${c.id}"><div class="case-art">${c.icon}</div><div class="case-name">${c.name}</div><div class="case-meta">${c.desc} · ${c.skins.length} предметов в пуле</div><div class="case-bottom"><span>${money(c.price)}</span><button>Открыть</button></div></article>`).join("");document.querySelectorAll("[data-case]").forEach(el=>el.addEventListener("click",()=>selectCase(el.dataset.case)));}
+function selectCase(id){selected=cases.find(c=>c.id===id);document.getElementById("openPanel").classList.remove("hidden");document.getElementById("openArt").textContent=selected.icon;document.getElementById("openName").textContent=selected.name;document.getElementById("openDesc").textContent=selected.desc;document.getElementById("openPrice").textContent=money(selected.price);document.getElementById("openButton").textContent="ОТКРЫТЬ ЗА "+money(selected.price);document.getElementById("result").style.display="none";renderCases();document.getElementById("openPanel").scrollIntoView({behavior:"smooth",block:"center"});}
+function openCase(){if(!selected||spinning)return;if(state.coins<selected.price){alert("Недостаточно виртуальных рублей. Забери ежедневный бонус или продай предметы.");return;}spinning=true;state.coins-=selected.price;balance();save();const winner=chooseDrop(selected),items=[];for(let i=0;i<50;i++)items.push(i===38?winner:chooseDrop(selected));const r=document.getElementById("roulette"),wrap=document.getElementById("rouletteWrap");r.style.transition="none";r.style.transform="translateX(0)";r.innerHTML=items.map(x=>`<div class="drop ${rarityClass(x.rarity)}"><div class="weapon">${x.icon}</div><b>${x.name}</b><small>${rarityNames[x.rarity]||"Особо редкое"}</small></div>`).join("");wrap.style.display="block";document.getElementById("result").style.display="none";document.getElementById("openButton").disabled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{r.style.transition="transform 5.2s cubic-bezier(.08,.65,.08,1)";r.style.transform=`translateX(${wrap.clientWidth/2-(38*133+62)}px)`;}));let done=false;function finish(){if(done)return;done=true;state.inventory.push(winner);state.opened++;save();document.getElementById("resultIcon").textContent=winner.icon;document.getElementById("resultName").textContent=winner.name;document.getElementById("resultRarity").textContent=rarityNames[winner.rarity]||"Особо редкое";document.getElementById("resultValue").textContent="Ориентир: "+money(winner.price);document.getElementById("result").style.display="block";document.getElementById("openButton").disabled=false;spinning=false;}r.addEventListener("transitionend",function handler(e){if(e.propertyName==="transform"){r.removeEventListener("transitionend",handler);finish();}});setTimeout(finish,6500);}
+document.getElementById("openButton").addEventListener("click",openCase);document.getElementById("continueButton").addEventListener("click",()=>{document.getElementById("result").style.display="none";document.getElementById("openButton").disabled=false;});
+function renderInventory(){const a=state.inventory;document.getElementById("invCount").textContent=a.length;document.getElementById("invValue").textContent=money(a.reduce((s,x)=>s+(Number(x.price)||0),0));document.getElementById("invBest").textContent=a.length?money(Math.max(...a.map(x=>Number(x.price)||0))):"—";const box=document.getElementById("inventoryGrid");if(!a.length){box.innerHTML='<div class="empty">Инвентарь пока пуст. Открой первый кейс!</div>';return;}box.innerHTML=a.map((x,i)=>`<div class="inv-item"><div class="inv-icon">${x.icon||"🔫"}</div><div><div class="inv-name">${x.name}</div><div class="inv-desc">${rarityNames[x.rarity]||x.rarity||"Предмет"} · ${money(x.price)}</div><button class="sell" data-sell="${i}">Продать за ${money(Math.floor((Number(x.price)||0)*.7))}</button></div></div>`).join("");document.querySelectorAll("[data-sell]").forEach(b=>b.addEventListener("click",()=>sellItem(Number(b.dataset.sell))));}
+function sellItem(i){const x=state.inventory[i];if(!x)return;const value=Math.floor((Number(x.price)||0)*.7);if(!confirm(`Продать ${x.name} за ${money(value)}?`))return;state.coins+=value;state.inventory.splice(i,1);save();balance();renderInventory();}
+function renderBonus(){const claimed=state.bonusDate===today();document.getElementById("bonusButton").disabled=claimed;document.getElementById("bonusButton").textContent=claimed?"БОНУС УЖЕ ПОЛУЧЕН":"ЗАБРАТЬ +1 000 ₽";document.getElementById("bonusStatus").textContent=claimed?"Возвращайся завтра за новой наградой.":"Бонус доступен один раз в день.";}
+function today(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+document.getElementById("bonusButton").addEventListener("click",()=>{if(state.bonusDate===today())return;state.bonusDate=today();state.coins+=1000;save();balance();renderBonus();});
+function renderUpgrade(){const src=document.getElementById("upgradeSource"),tgt=document.getElementById("upgradeTarget");src.innerHTML=state.inventory.map((x,i)=>`<option value="${i}">${x.name} — ${money(x.price)}</option>`).join("");tgt.innerHTML=allSkins().filter(x=>x.price>(state.inventory[Number(src.value)]?.price||0)).sort((a,b)=>a.price-b.price).slice(0,100).map((x,i)=>`<option value="${x.name}">${x.name} — ${money(x.price)}</option>`).join("");updateUpgrade();}
+function updateUpgrade(){const src=state.inventory[Number(document.getElementById("upgradeSource").value)],target=allSkins().find(x=>x.name===document.getElementById("upgradeTarget").value);const chance=src&&target?Math.min(75,Math.max(1,src.price/target.price*70)):0;document.getElementById("upgradeChance").textContent=chance?chance.toFixed(1)+"%":"—";document.getElementById("upgradeCost").textContent=src?money(src.price):"—";document.getElementById("upgradeReward").textContent=target?money(target.price):"—";document.getElementById("upgradeButton").disabled=!src||!target;}
+document.getElementById("upgradeSource").addEventListener("change",()=>{renderUpgrade();});document.getElementById("upgradeTarget").addEventListener("change",updateUpgrade);
+document.getElementById("upgradeButton").addEventListener("click",()=>{const i=Number(document.getElementById("upgradeSource").value),src=state.inventory[i],target=allSkins().find(x=>x.name===document.getElementById("upgradeTarget").value);if(!src||!target)return;const chance=Math.min(.75,Math.max(.01,src.price/target.price*.7));state.inventory.splice(i,1);if(Math.random()<chance){state.inventory.push({...target,icon:"🔫"});alert("Успех! Получен "+target.name);}else alert("Неудача. Предмет потерян.");save();renderUpgrade();});
+function renderContracts(){contractSelection=[];document.getElementById("contractList").innerHTML=state.inventory.length<5?"Для контракта нужно минимум 5 предметов.":state.inventory.map((x,i)=>`<label style="display:block;padding:8px;border-bottom:1px solid #30394c"><input type="checkbox" data-contract="${i}" style="width:auto;margin-right:8px"> ${x.name} — ${money(x.price)}</label>`).join("");document.querySelectorAll("[data-contract]").forEach(b=>b.addEventListener("change",()=>{contractSelection=[...document.querySelectorAll("[data-contract]:checked")].map(x=>Number(x.dataset.contract));if(contractSelection.length>5){b.checked=false;contractSelection.pop();}document.getElementById("contractButton").textContent=`ОБМЕНЯТЬ ${contractSelection.length}/5 ПРЕДМЕТОВ`;}));}
+document.getElementById("contractButton").addEventListener("click",()=>{if(contractSelection.length!==5){alert("Выбери ровно 5 предметов.");return;}const total=contractSelection.reduce((s,i)=>s+(Number(state.inventory[i]?.price)||0),0);const candidates=allSkins().filter(x=>x.price<=total/5*1.2&&x.price>=total/5*.5);const pool=candidates.length?candidates:allSkins();const winner=pool[Math.floor(Math.random()*pool.length)];contractSelection.sort((a,b)=>b-a).forEach(i=>state.inventory.splice(i,1));state.inventory.push({...winner,icon:"🔫"});save();alert("Контракт завершён! Получен "+winner.name);renderContracts();});
+balance();renderCases();renderBonus();save();
+</script></body></html>
