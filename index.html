@@ -109,7 +109,7 @@ function rarityClass(r){return"r-"+r;}
 function showPage(page){document.querySelectorAll("main section[id^=page-]").forEach(s=>s.classList.toggle("hidden",s.id!=="page-"+page));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="inventory")renderInventory();if(page==="upgrade")renderUpgrade();if(page==="contracts")renderContracts();if(page==="bonus")renderBonus();window.scrollTo({top:0,behavior:"smooth"});}
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
-function caseImageMarkup(id, extraClass=""){return `<img class="${extraClass}" src="assets/cases/${id}.webp" alt="Изображение кейса" loading="lazy" onerror="this.style.display='none'">`;}
+function caseImageMarkup(id, extraClass=""){return `<img class="${extraClass}" src="${id}.webp" alt="Изображение кейса" loading="lazy" onerror="this.style.display='none'">`;}
 function weaponMarkup(rarity="milspec", knife=false){
   const colors={milspec:"#7ba7ff",restricted:"#9a75ff",classified:"#dc78ff",covert:"#ff5d78",rare:"#f2d16d"};
   const c=colors[rarity]||"#a8b5cb";
