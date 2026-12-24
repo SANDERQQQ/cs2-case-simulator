@@ -282,4 +282,540 @@ function renderContracts(){contractSelection=[];document.getElementById("contrac
 document.getElementById("contractButton").addEventListener("click",()=>{if(contractSelection.length!==5){alert("Выбери ровно 5 предметов.");return;}const total=contractSelection.reduce((s,i)=>s+(Number(state.inventory[i]?.price)||0),0);const candidates=allSkins().filter(x=>x.price<=total/5*1.2&&x.price>=total/5*.5);const pool=candidates.length?candidates:allSkins();const winner=pool[Math.floor(Math.random()*pool.length)];contractSelection.sort((a,b)=>b-a).forEach(i=>state.inventory.splice(i,1));state.inventory.push({...winner,kind:winner.kind||itemKind(winner.name),icon:winner.kind==="glove"?"🧤":winner.kind==="knife"?"🔪":"🔫"});save();alert("Контракт завершён! Получен "+winner.name);renderContracts();});
 document.getElementById("caseSearch").addEventListener("input",renderCases);document.getElementById("caseSort").addEventListener("change",renderCases);document.getElementById("favoritesOnly").addEventListener("click",()=>{showFavoritesOnly=!showFavoritesOnly;renderCases();});
 if(state.pendingDrop){state.inventory.push(state.pendingDrop);state.pendingDrop=null;}balance();renderCases();renderProgress();renderHistory();renderBonus();renderAchievements();save();
-</script></body></html>
+</script></body></html><script>
+/*
+  CS2 REAL SKIN IMAGES
+  Автоматическая загрузка изображений скинов,
+  ножей и перчаток из базы ByMykel.
+*/
+
+(function () {
+
+  const API_URL =
+    "https://bymykel.github.io/CSGO-API/api/ru/skins.json";
+
+  const CACHE_KEY = "cs2_real_skin_images_v1";
+
+  let skinDatabase = [];
+  let databaseReady = false;
+
+  function normalizeName(value) {
+    return String(value || "")
+      .toLowerCase()
+      .replace(/ё/g, "е")
+      .replace(/★/g, "")
+      .replace(/stattrak™/g, "")
+      .replace(/souvenir/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  const weaponAliases = {
+    "ак-47": "ak-47",
+    "ak-47": "ak-47",
+
+    "м4а4": "m4a4",
+    "m4a4": "m4a4",
+
+    "м4а1-s": "m4a1-s",
+    "m4a1-s": "m4a1-s",
+
+    "глок-18": "glock-18",
+    "глок": "glock-18",
+    "glock-18": "glock-18",
+
+    "пять-семь": "five-seven",
+    "five-seven": "five-seven",
+
+    "дезерт игл": "desert eagle",
+    "desert eagle": "desert eagle",
+
+    "дезерт игл": "desert eagle",
+
+    "мп9": "mp9",
+    "mp9": "mp9",
+
+    "мп7": "mp7",
+    "mp7": "mp7",
+
+    "п250": "p250",
+    "p250": "p250",
+
+    "фамас": "famas",
+    "famas": "famas",
+
+    "двойные беретты": "dual berettas",
+    "dual berettas": "dual berettas",
+
+    "револьвер r8": "r8 revolver",
+    "r8 revolver": "r8 revolver"
+  };
+
+  function normalizeWeapon(name) {
+    const n = normalizeName(name);
+
+    return weaponAliases[n] || n;
+  }
+
+  function normalizeFinish(name) {
+    return normalizeName(name)
+      .replace(/[^\p{L}\p{N}]+/gu, "");
+  }
+
+  function getItemParts(name) {
+    const parts = String(name || "").split("|");
+
+    return {
+      weapon: normalizeWeapon(parts[0] || ""),
+      finish: normalizeFinish(parts[1] || "")
+    };
+  }
+
+  function findSkin(itemName) {
+
+    if (!databaseReady || !itemName) {
+      return null;
+    }
+
+    const wanted = getItemParts(itemName);
+
+    const exact = skinDatabase.find(skin =>
+      normalizeName(skin.name) ===
+      normalizeName(itemName)
+    );
+
+    if (exact) {
+      return exact;
+    }
+
+    return skinDatabase.find(skin => {
+
+      const candidate = getItemParts(skin.name);
+
+      return (
+        candidate.weapon === wanted.weapon &&
+        candidate.finish === wanted.finish &&
+        wanted.finish.length > 0
+      );
+
+    }) || null;
+  }
+
+  function findDefaultWeapon(itemName) {
+
+    if (!databaseReady || !itemName) {
+      return null;
+    }
+
+    const wanted = getItemParts(itemName);
+
+    return skinDatabase.find(skin => {
+
+      const weapon = normalizeWeapon(
+        skin.weapon?.name ||
+        String(skin.name || "").split("|")[0]
+      );
+
+      return (
+        weapon === wanted.weapon &&
+        String(skin.paint_index) === "0"
+      );
+
+    }) || null;
+  }
+
+  function createRealImage(url, itemName) {
+
+    const img = document.createElement("img");
+
+    img.src = url;
+    img.alt = itemName;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.draggable = false;
+
+    img.style.cssText = `
+      display:block;
+      width:100%;
+      height:100%;
+      max-width:100%;
+      max-height:100%;
+      object-fit:contain;
+      pointer-events:none;
+      user-select:none;
+      filter:drop-shadow(0 5px 8px rgba(0,0,0,.65));
+    `;
+
+    return img;
+  }
+
+  function updateVisual(container) {
+
+    const itemName =
+      container.dataset.realSkinName;
+
+    if (!itemName || !databaseReady) {
+      return;
+    }
+
+    if (container.dataset.realSkinLoaded === "yes") {
+      return;
+    }
+
+    const skin = findSkin(itemName);
+
+    if (!skin?.image) {
+      container.dataset.realSkinLoaded = "no";
+      return;
+    }
+
+    const img = createRealImage(
+      skin.image,
+      itemName
+    );
+
+    img.onload = function () {
+
+      if (
+        container.dataset.realSkinLoaded === "yes"
+      ) {
+        return;
+      }
+
+      container.innerHTML = "";
+      container.appendChild(img);
+
+      container.dataset.realSkinLoaded = "yes";
+    };
+
+    img.onerror = function () {
+      container.dataset.realSkinLoaded = "no";
+    };
+  }
+
+  /*
+    Подменяем существующую функцию,
+    которая раньше рисовала SVG-силуэты.
+  */
+
+  const originalItemVisual =
+    window.itemVisualMarkup ||
+    (typeof itemVisualMarkup === "function"
+      ? itemVisualMarkup
+      : null);
+
+  function realItemVisual(
+    itemOrRarity,
+    legacyKnife = false,
+    legacyName = ""
+  ) {
+
+    let item;
+
+    if (
+      typeof itemOrRarity === "object" &&
+      itemOrRarity !== null
+    ) {
+
+      item = itemOrRarity;
+
+    } else {
+
+      item = {
+        rarity: itemOrRarity,
+        name: legacyName,
+        kind: legacyKnife
+          ? "knife"
+          : "weapon"
+      };
+
+    }
+
+    const name = String(item.name || "");
+
+    const fallback = originalItemVisual
+      ? originalItemVisual(
+          itemOrRarity,
+          legacyKnife,
+          legacyName
+        )
+      : "🔫";
+
+    const safeName = name
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    return `
+      <div
+        class="real-skin-image"
+        data-real-skin-name="${safeName}"
+        style="
+          width:100%;
+          height:100%;
+          min-height:45px;
+          display:grid;
+          place-items:center;
+          overflow:hidden;
+        "
+      >
+        ${fallback}
+      </div>
+    `;
+  }
+
+  /*
+    В обычном script глобальную функцию
+    можно заменить через window.
+  */
+
+  window.itemVisualMarkup = realItemVisual;
+
+  function refreshAllImages() {
+
+    document
+      .querySelectorAll("[data-real-skin-name]")
+      .forEach(updateVisual);
+  }
+
+  /*
+    Следим за новыми карточками,
+    которые появляются после открытия кейса,
+    продажи, апгрейда или контракта.
+  */
+
+  const observer = new MutationObserver(
+    function (mutations) {
+
+      let added = false;
+
+      for (const mutation of mutations) {
+
+        if (mutation.addedNodes.length) {
+          added = true;
+          break;
+        }
+
+      }
+
+      if (added && databaseReady) {
+        refreshAllImages();
+      }
+
+    }
+  );
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+
+  async function loadSkinDatabase() {
+
+    try {
+
+      const cached =
+        localStorage.getItem(CACHE_KEY);
+
+      if (cached) {
+
+        const parsed = JSON.parse(cached);
+
+        if (
+          Array.isArray(parsed.data) &&
+          Date.now() - parsed.time <
+            24 * 60 * 60 * 1000
+        ) {
+
+          skinDatabase = parsed.data;
+          databaseReady = true;
+
+          refreshAllImages();
+
+          console.log(
+            "CS2: изображения загружены из кэша"
+          );
+
+          return;
+        }
+
+      }
+
+    } catch (error) {
+      console.warn("CS2: ошибка чтения кэша", error);
+    }
+
+    try {
+
+      const response = await fetch(API_URL);
+
+      if (!response.ok) {
+        throw new Error(
+          "HTTP " + response.status
+        );
+      }
+
+      const data = await response.json();
+
+      if (!Array.isArray(data)) {
+        throw new Error(
+          "Неверный формат базы скинов"
+        );
+      }
+
+      /*
+        Сохраняем только необходимые поля,
+        чтобы не перегружать память телефона.
+      */
+
+      skinDatabase = data
+        .filter(skin => skin.name && skin.image)
+        .map(skin => ({
+          name: skin.name,
+          image: skin.image,
+          paint_index: skin.paint_index,
+          weapon: skin.weapon
+            ? { name: skin.weapon.name }
+            : null
+        }));
+
+      databaseReady = true;
+
+      try {
+
+        localStorage.setItem(
+          CACHE_KEY,
+          JSON.stringify({
+            time: Date.now(),
+            data: skinDatabase
+          })
+        );
+
+      } catch (error) {
+        console.warn(
+          "CS2: кэш не сохранён, но картинки будут работать",
+          error
+        );
+      }
+
+      refreshAllImages();
+
+      console.log(
+        "CS2: загружено скинов:",
+        skinDatabase.length
+      );
+
+    } catch (error) {
+
+      console.warn(
+        "CS2: не удалось загрузить базу изображений",
+        error
+      );
+
+    }
+  }
+
+  /*
+    Размеры картинок в разных частях игры.
+  */
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+
+    .real-skin-image img {
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      transition:transform .25s ease;
+    }
+
+    .drop .real-skin-image {
+      width:94px;
+      height:58px;
+      margin-bottom:5px;
+      flex-shrink:0;
+    }
+
+    .drop .real-skin-image img {
+      width:100%;
+      height:100%;
+    }
+
+    .result .real-skin-image {
+      width:min(250px,76%);
+      height:138px;
+      margin:0 auto 12px;
+      animation:weaponFloat 2.8s ease-in-out infinite;
+    }
+
+    .inv-icon .real-skin-image {
+      width:100%;
+      height:100%;
+      padding:3px;
+    }
+
+    .history-item .real-skin-image {
+      width:66px;
+      height:48px;
+      flex-shrink:0;
+    }
+
+    .case-card:hover .real-skin-image img {
+      transform:scale(1.08);
+    }
+
+    @media(max-width:600px) {
+
+      .drop .real-skin-image {
+        width:92px;
+        height:55px;
+      }
+
+      #openPanel.cinematic.drop-ready
+      .result .real-skin-image {
+        width:min(250px,76%);
+        height:clamp(55px,18vh,138px);
+        min-height:45px;
+        margin:0 auto 5px;
+      }
+
+    }
+
+  `;
+
+  document.head.appendChild(style);
+
+  /*
+    Перерисовываем существующие разделы,
+    чтобы изображения появились сразу.
+  */
+
+  try {
+
+    if (typeof renderInventory === "function") {
+      renderInventory();
+    }
+
+    if (typeof renderHistory === "function") {
+      renderHistory();
+    }
+
+    if (typeof renderCases === "function") {
+      renderCases();
+    }
+
+  } catch (error) {
+
+    console.warn(
+      "CS2: ошибка обновления интерфейса",
+      error
+    );
+
+  }
+
+  loadSkinDatabase();
+
+})();
+</script>
