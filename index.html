@@ -136,8 +136,7 @@ body.case-opening:before{content:"";position:fixed;inset:0;z-index:150;backgroun
 </div>
 <section id="page-cases">
 <h2>Каталог кейсов</h2><p class="sub">Выбирай кейс и открывай его за виртуальные рубли. Ключи не нужны.</p>
-<div class="case-tools"><input id="caseSearch" type="search" placeholder="Найти кейс…" autocomplete="off"><select id="caseSort"><option value="popular">По умолчанию</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option><option value="name">По названию</option></select><button id="favoritesOnly" class="secondary" type="button">☆ Избранное</button></div>
-<div class="case-grid" id="caseGrid"></div>
+<div class="case-tools"><input id="caseSearch" type="search" placeholder="Найти кейс…" autocomplete="off"><select id="caseSort"><option value="popular">По умолчанию</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option><option value="name">По названию</option></select><button id="favoritesOnly" class="secondary" type="button">☆ Избранное</button></div><div class="case-grid" id="caseGrid"></div>
 <div class="panel" style="margin-top:18px"><b>Последние открытия</b><div id="recentDrops" class="history-list" style="margin-top:10px"></div></div>
 <div class="panel hidden" id="openPanel">
 <div class="open-head"><div class="open-art" id="openArt">📦</div><div><h2 id="openName">Кейс</h2><div class="muted" id="openDesc"></div><div class="price" id="openPrice"></div></div></div>
@@ -261,8 +260,7 @@ function buildRoulette(c,winner,count=50){
 }
 function rarityClass(r){return"r-"+r;}
 function showPage(page){document.querySelectorAll("main section[id^=page-]").forEach(s=>s.classList.toggle("hidden",s.id!=="page-"+page));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="inventory")renderInventory();if(page==="upgrade")renderUpgrade();if(page==="contracts")renderContracts();if(page==="bonus")renderBonus();if(page==="cases"){renderProgress();renderHistory();}window.scrollTo({top:0,behavior:"smooth"});}
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));function caseImageMarkup(id, extraClass=""){return `<img class="${extraClass}" src="${id}.webp" alt="Изображение кейса" loading="lazy" onerror="this.style.display='none'">`;}
-let visualSerial=0;
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));function caseImageMarkup(id, extraClass=""){return `<img class="${extraClass}" src="${id}.webp" alt="Изображение кейса" loading="lazy" onerror="this.style.display='none'">`;}let visualSerial=0;
 function itemTypeLabel(item){const kind=item.kind||itemKind(item.name||"");return kind==="glove"?"ПЕРЧАТКИ":kind==="knife"?"НОЖ":"ОРУЖИЕ";}
 function itemVisualFallbackMarkup(itemOrRarity="milspec",legacyKnife=false,legacyName=""){
   const item=typeof itemOrRarity==="object"&&itemOrRarity?itemOrRarity:{rarity:itemOrRarity,kind:legacyKnife?"knife":"weapon",name:legacyName};
@@ -401,8 +399,7 @@ function showConfirm({icon="❔",title="Подтверждение",message="П�
  confirmCancelAction=typeof onCancel==="function"?onCancel:null;
  document.getElementById("confirmIcon").textContent=icon;
  document.getElementById("confirmTitle").textContent=title;
- document.getElementById("confirmMessage").textContent=message;
- const acceptButton=document.getElementById("confirmAccept"),cancelButton=document.getElementById("confirmCancel");
+ document.getElementById("confirmMessage").textContent=message; const acceptButton=document.getElementById("confirmAccept"),cancelButton=document.getElementById("confirmCancel");
  acceptButton.textContent=acceptText;cancelButton.textContent=cancelText;
  acceptButton.onclick=e=>{e.preventDefault();e.stopPropagation();closeConfirm(true);};
  cancelButton.onclick=e=>{e.preventDefault();e.stopPropagation();closeConfirm(false);};
@@ -470,15 +467,15 @@ document.getElementById("contractButton").addEventListener("click",()=>{if(contr
 document.getElementById("caseSearch").addEventListener("input",renderCases);document.getElementById("caseSort").addEventListener("change",renderCases);document.getElementById("favoritesOnly").addEventListener("click",()=>{showFavoritesOnly=!showFavoritesOnly;renderCases();});
 if(state.pendingDrop){state.inventory.push(state.pendingDrop);state.pendingDrop=null;}balance();renderCases();renderProgress();renderHistory();renderBonus();renderAchievements();save();
 
-loadCS2SkinImages();
-</script></body></html>/* =========================================
+loadCS2SkinImages();</script>
+<script>
+/* =========================================
    CASE UPDATE 1.0 — ОКНО СОДЕРЖИМОГО КЕЙСА
    ========================================= */
 
 const caseUpdateStyle = document.createElement("style");
 
 caseUpdateStyle.textContent = `
-
 .case-details-overlay {
     display: none;
     position: fixed;
@@ -490,11 +487,7 @@ caseUpdateStyle.textContent = `
     justify-content: center;
     padding: 14px;
 }
-
-.case-details-overlay.active {
-    display: flex;
-}
-
+.case-details-overlay.active { display: flex; }
 .case-details-window {
     position: relative;
     width: 100%;
@@ -509,29 +502,15 @@ caseUpdateStyle.textContent = `
     box-shadow: 0 0 45px rgba(130,90,255,.16);
     animation: caseDetailsAppear .25s ease;
 }
-
 @keyframes caseDetailsAppear {
-    from {
-        opacity: 0;
-        transform: translateY(20px) scale(.97);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+    from { opacity: 0; transform: translateY(20px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
-
 .case-details-header {
     padding: 24px 20px 15px;
     text-align: center;
-    background: linear-gradient(
-        180deg,
-        rgba(130,90,255,.17),
-        transparent
-    );
+    background: linear-gradient(180deg,rgba(130,90,255,.17),transparent);
 }
-
 .case-details-close {
     position: absolute;
     top: 12px;
@@ -544,55 +523,42 @@ caseUpdateStyle.textContent = `
     color: white;
     font-size: 25px;
     cursor: pointer;
+    z-index: 2;
 }
-
 .case-details-image {
     width: 145px;
     height: 115px;
     object-fit: contain;
     margin: auto;
 }
-
 .case-details-title {
     font-size: 23px;
     font-weight: 900;
     margin: 8px 0;
 }
-
-.case-details-description {
-    color: #929bb0;
-    font-size: 13px;
-}
-
+.case-details-description { color: #929bb0; font-size: 13px; }
 .case-details-price {
     margin-top: 12px;
     color: #ffd166;
     font-size: 22px;
     font-weight: 900;
 }
-
 .case-details-scroll {
     overflow-y: auto;
     padding: 14px;
     overscroll-behavior: contain;
 }
-
-.case-details-section {
-    margin-bottom: 22px;
-}
-
+.case-details-section { margin-bottom: 22px; }
 .case-details-section-title {
     font-size: 15px;
     font-weight: 900;
     margin: 10px 0 12px;
 }
-
 .case-details-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 9px;
 }
-
 .case-skin-card {
     position: relative;
     overflow: hidden;
@@ -604,53 +570,25 @@ caseUpdateStyle.textContent = `
     text-align: center;
     border-bottom: 3px solid #5275dc;
 }
-
-.case-skin-card.r-milspec {
-    border-bottom-color: #5275dc;
-}
-
-.case-skin-card.r-restricted {
-    border-bottom-color: #8847ff;
-}
-
-.case-skin-card.r-classified {
-    border-bottom-color: #d32ce6;
-}
-
-.case-skin-card.r-covert {
-    border-bottom-color: #eb4b4b;
-}
-
+.case-skin-card.r-milspec { border-bottom-color: #5275dc; }
+.case-skin-card.r-restricted { border-bottom-color: #8847ff; }
+.case-skin-card.r-classified { border-bottom-color: #d32ce6; }
+.case-skin-card.r-covert { border-bottom-color: #eb4b4b; }
 .case-skin-card.r-rare {
     border-bottom-color: #ffd166;
-    background: linear-gradient(
-        180deg,
-        #292318,
-        #181e2d
-    );
+    background: linear-gradient(180deg,#292318,#181e2d);
 }
-
 .case-skin-card .weapon-art {
     width: 100%;
     height: 75px;
 }
-
-.case-skin-card .item-art {
-    width: 100%;
-    height: 100%;
-}
-
+.case-skin-card .item-art { width: 100%; height: 100%; }
 .case-skin-card .skin-photo {
     width: 100%;
     height: 100%;
     object-fit: contain;
 }
-
-.case-skin-card svg {
-    width: 100%;
-    height: 100%;
-}
-
+.case-skin-card svg { width: 100%; height: 100%; }
 .case-skin-name {
     font-size: 12px;
     font-weight: 800;
@@ -658,126 +596,71 @@ caseUpdateStyle.textContent = `
     margin-top: 4px;
     overflow-wrap: anywhere;
 }
-
 .case-skin-rarity {
     color: #9da8bd;
     font-size: 10px;
     margin-top: 4px;
 }
-
 .case-skin-price {
     color: #ffd166;
     font-size: 12px;
     font-weight: 900;
     margin-top: 6px;
 }
-
 .case-special-note {
     font-size: 11px;
     color: #a6a0b5;
     margin-bottom: 10px;
     line-height: 1.5;
 }
-
 .case-details-footer {
     padding: 14px;
     border-top: 1px solid #293247;
     background: #121725;
 }
-
 .case-details-balance {
     text-align: center;
     font-size: 12px;
     color: #a5afc3;
     margin-bottom: 9px;
 }
-
 .case-details-open {
     width: 100%;
     padding: 15px;
     border: 0;
     border-radius: 14px;
-    background: linear-gradient(
-        100deg,
-        #7948ed,
-        #a66cff
-    );
+    background: linear-gradient(100deg,#7948ed,#a66cff);
     color: white;
     font-size: 16px;
     font-weight: 900;
     cursor: pointer;
     box-shadow: 0 5px 22px #7948ed55;
 }
-
-.case-details-open:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
-
-.case-details-open:active {
-    transform: scale(.98);
-}
-
+.case-details-open:disabled { opacity: .5; cursor: not-allowed; }
+.case-details-open:active { transform: scale(.98); }
 @media (min-width: 520px) {
-    .case-details-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
+    .case-details-grid { grid-template-columns: repeat(3,1fr); }
 }
-
 `;
 
-document.head.appendChild(caseUpdateStyle);
+document.head.appendChild(caseUpdateStyle);/* СОЗДАЁМ ОКНО */
 
-
-/* СОЗДАЁМ ОКНО */
-
-const caseDetailsOverlay =
-    document.createElement("div");
-
-caseDetailsOverlay.className =
-    "case-details-overlay";
+const caseDetailsOverlay = document.createElement("div");
+caseDetailsOverlay.className = "case-details-overlay";
 
 caseDetailsOverlay.innerHTML = `
-
 <div class="case-details-window">
-
-    <button
-        type="button"
-        class="case-details-close"
-        id="caseDetailsClose"
-    >×</button>
-
-    <div
-        class="case-details-header"
-        id="caseDetailsHeader"
-    ></div>
-
-    <div
-        class="case-details-scroll"
-        id="caseDetailsContent"
-    ></div>
-
+    <button type="button" class="case-details-close" id="caseDetailsClose">×</button>
+    <div class="case-details-header" id="caseDetailsHeader"></div>
+    <div class="case-details-scroll" id="caseDetailsContent"></div>
     <div class="case-details-footer">
-
-        <div
-            class="case-details-balance"
-            id="caseDetailsBalance"
-        ></div>
-
-        <button
-            type="button"
-            class="case-details-open"
-            id="caseDetailsOpen"
-        ></button>
-
+        <div class="case-details-balance" id="caseDetailsBalance"></div>
+        <button type="button" class="case-details-open" id="caseDetailsOpen"></button>
     </div>
-
 </div>
-
 `;
 
 document.body.appendChild(caseDetailsOverlay);
-
 
 /* РАБОТА С ОКНОМ */
 
@@ -793,23 +676,14 @@ function escapeCaseText(value) {
 }
 
 function casePriceRange(basePrice) {
-
     const prices = wearTypes.map(wear =>
-        Math.max(
-            1,
-            Math.round(basePrice * wear.multiplier)
-        )
+        Math.max(1, Math.round(basePrice * wear.multiplier))
     );
 
-    return (
-        money(Math.min(...prices)) +
-        " – " +
-        money(Math.max(...prices))
-    );
+    return money(Math.min(...prices)) + " – " + money(Math.max(...prices));
 }
 
 function createCaseSkinCard(skin) {
-
     const item = {
         name: skin[0],
         rarity: skin[1],
@@ -818,173 +692,85 @@ function createCaseSkinCard(skin) {
     };
 
     return `
-
-    <div class="case-skin-card
-        ${rarityClass(item.rarity)}">
-
+    <div class="case-skin-card ${rarityClass(item.rarity)}">
         ${itemVisualMarkup(item)}
-
-        <div class="case-skin-name">
-            ${escapeCaseText(item.name)}
-        </div>
-
+        <div class="case-skin-name">${escapeCaseText(item.name)}</div>
         <div class="case-skin-rarity">
-            ${escapeCaseText(
-                rarityNames[item.rarity] ||
-                "Особо редкое"
-            )}
+            ${escapeCaseText(rarityNames[item.rarity] || "Особо редкое")}
         </div>
-
-        <div class="case-skin-price">
-            ${casePriceRange(item.price)}
-        </div>
-
+        <div class="case-skin-price">${casePriceRange(item.price)}</div>
     </div>
-
     `;
 }
 
 function showCaseDetails(caseId) {
-
-    const chosen = cases.find(
-        item => item.id === caseId
-    );
-
+    const chosen = cases.find(item => item.id === caseId);
     if (!chosen) return;
 
     detailsCaseId = chosen.id;
 
-    document.getElementById(
-        "caseDetailsHeader"
-    ).innerHTML = `
-
-        ${caseImageMarkup(
-            chosen.id,
-            "case-details-image"
-        )}
-
-        <div class="case-details-title">
-            ${escapeCaseText(chosen.name)}
-        </div>
-
-        <div class="case-details-description">
-            ${escapeCaseText(chosen.desc)}
-        </div>
-
-        <div class="case-details-price">
-            ${money(chosen.price)}
-        </div>
-
+    document.getElementById("caseDetailsHeader").innerHTML = `
+        ${caseImageMarkup(chosen.id, "case-details-image")}
+        <div class="case-details-title">${escapeCaseText(chosen.name)}</div>
+        <div class="case-details-description">${escapeCaseText(chosen.desc)}</div>
+        <div class="case-details-price">${money(chosen.price)}</div>
     `;
 
-    const normalSkins = chosen.skins
-        .slice()
-        .sort((a, b) => b[2] - a[2]);
+    const normalSkins = chosen.skins.slice().sort((a, b) => b[2] - a[2]);
+    const knives = rarePool.filter(item => item[3] === "knife");
+    const gloves = rarePool.filter(item => item[3] === "glove");
 
-    const knives = rarePool.filter(
-        item => item[3] === "knife"
-    );
-
-    const gloves = rarePool.filter(
-        item => item[3] === "glove"
-    );
-
-    document.getElementById(
-        "caseDetailsContent"
-    ).innerHTML = `
-
+    document.getElementById("caseDetailsContent").innerHTML = `
         <div class="case-details-section">
-
             <div class="case-details-section-title">
                 Возможные скины (${normalSkins.length})
             </div>
-
             <div class="case-details-grid">
-                ${normalSkins
-                    .map(createCaseSkinCard)
-                    .join("")}
+                ${normalSkins.map(createCaseSkinCard).join("")}
             </div>
-
         </div>
 
         <div class="case-details-section">
-
-            <div class="case-details-section-title">
-                ★ Ножи
-            </div>
-
+            <div class="case-details-section-title">★ Ножи</div>
             <div class="case-special-note">
-                Особо редкие предметы общего
-                игрового пула
+                Особо редкие предметы общего игрового пула
             </div>
-
             <div class="case-details-grid">
-                ${knives
-                    .map(createCaseSkinCard)
-                    .join("")}
+                ${knives.map(createCaseSkinCard).join("")}
             </div>
-
         </div>
 
         <div class="case-details-section">
-
-            <div class="case-details-section-title">
-                ★ Перчатки
-            </div>
-
+            <div class="case-details-section-title">★ Перчатки</div>
             <div class="case-details-grid">
-                ${gloves
-                    .map(createCaseSkinCard)
-                    .join("")}
+                ${gloves.map(createCaseSkinCard).join("")}
             </div>
-
         </div>
 
         <div class="case-special-note">
-            Цены примерные и зависят
-            от выпавшего износа.
+            Цены примерные и зависят от выпавшего износа.
         </div>
-
     `;
 
-    document.getElementById(
-        "caseDetailsBalance"
-    ).textContent =
+    document.getElementById("caseDetailsBalance").textContent =
         "Твой баланс: " + money(state.coins);
 
-    const button = document.getElementById(
-        "caseDetailsOpen"
-    );
-
-    button.textContent =
-        "ОТКРЫТЬ ЗА " + money(chosen.price);
-
+    const button = document.getElementById("caseDetailsOpen");
+    button.textContent = "ОТКРЫТЬ ЗА " + money(chosen.price);
     button.disabled = spinning;
 
-    document.getElementById(
-        "caseDetailsContent"
-    ).scrollTop = 0;
+    document.getElementById("caseDetailsContent").scrollTop = 0;
 
     caseDetailsOverlay.classList.add("active");
     document.body.style.overflow = "hidden";
 
     loadCS2SkinImages().then(() => {
-
-        if (
-            !caseDetailsOverlay.classList
-                .contains("active")
-        ) return;
-
+        if (!caseDetailsOverlay.classList.contains("active")) return;
         if (detailsCaseId !== chosen.id) return;
 
-        document.querySelectorAll(
-            "#caseDetailsContent .item-art"
-        ).forEach(element => {
-
+        document.querySelectorAll("#caseDetailsContent .item-art").forEach(element => {
             const name = element.dataset.itemName;
-
             const url = skinImageFor({ name });
-
             if (!url) return;
 
             element.innerHTML = `
@@ -995,59 +781,37 @@ function showCaseDetails(caseId) {
                     referrerpolicy="no-referrer"
                 >
             `;
-
         });
-
     });
-
 }
 
 function closeCaseDetails() {
-
     caseDetailsOverlay.classList.remove("active");
-
     document.body.style.overflow = "";
-
     detailsCaseId = null;
 }
 
-
 /* КНОПКИ */
 
-document.getElementById(
-    "caseDetailsClose"
-).addEventListener("click", closeCaseDetails);
+document.getElementById("caseDetailsClose").addEventListener("click", closeCaseDetails);
 
-caseDetailsOverlay.addEventListener(
-    "click",
-    event => {
-
-        if (event.target === caseDetailsOverlay) {
-            closeCaseDetails();
-        }
-
+caseDetailsOverlay.addEventListener("click", event => {
+    if (event.target === caseDetailsOverlay) {
+        closeCaseDetails();
     }
-);
+});
 
 document.addEventListener("keydown", event => {
-
     if (
         event.key === "Escape" &&
         caseDetailsOverlay.classList.contains("active")
     ) {
         closeCaseDetails();
     }
-
 });
 
-document.getElementById(
-    "caseDetailsOpen"
-).addEventListener("click", () => {
-
-    const chosen = cases.find(
-        item => item.id === detailsCaseId
-    );
-
+document.getElementById("caseDetailsOpen").addEventListener("click", () => {
+    const chosen = cases.find(item => item.id === detailsCaseId);
     if (!chosen) return;
 
     if (spinning) {
@@ -1056,57 +820,39 @@ document.getElementById(
     }
 
     if (pendingDrop) {
-        showToast(
-            "Сначала забери предыдущий предмет."
-        );
+        showToast("Сначала забери предыдущий предмет.");
         return;
     }
 
     if (state.coins < chosen.price) {
-
         showToast("Недостаточно рублей.");
-
         return;
-
     }
 
     closeCaseDetails();
-
     selectCase(chosen.id);
-
     openCase();
-
 });
-
 
 /* ПЕРЕХВАТЫВАЕМ НАЖАТИЕ НА КЕЙС */
 
-document.getElementById(
-    "caseGrid"
-).addEventListener(
-
+document.getElementById("caseGrid").addEventListener(
     "click",
-
     event => {
-
-        if (event.target.closest("[data-fav]")) {
-            return;
-        }
+        if (event.target.closest("[data-fav]")) return;
 
         const card = event.target.closest("[data-case]");
-
         if (!card) return;
 
         event.preventDefault();
-
         event.stopImmediatePropagation();
 
         showCaseDetails(card.dataset.case);
-
     },
-
     true
-
 );
 
 console.info("CASE UPDATE 1.0 загружен");
+</script>
+</body>
+</html>
