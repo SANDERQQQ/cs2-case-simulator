@@ -308,6 +308,11 @@ const rarePool=[
  ["★ Sport Gloves | Omega","rare",3900000,"glove"]
 ];
 let state=loadState(),selected=null,spinning=false,pendingDrop=null;
+// Скрытые настройки владельца хранятся отдельно от обычного прогресса.
+const OWNER_SETTINGS_KEY="cs2_owner_settings_v1";
+let ownerSettings=(()=>{try{return Object.assign({caseLuck:false,upgradeLuck:false},JSON.parse(localStorage.getItem(OWNER_SETTINGS_KEY)||"{}"));}catch(e){return{caseLuck:false,upgradeLuck:false};}})();
+function saveOwnerSettings(){try{localStorage.setItem(OWNER_SETTINGS_KEY,JSON.stringify(ownerSettings));}catch(e){}}
+
 function loadState(){
  try{
   const d=JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -326,14 +331,14 @@ function loadState(){
     coins:reset?20000:Math.max(0,Math.round((Number.isFinite(d.coins)?d.coins:20000)*(legacy?10:1))),
     inventory:reset?[]:(Array.isArray(d.inventory)?d.inventory.map(convertItem):[]),
     bonusDate:reset?"":(d.bonusDate||""),bonusDay:reset?0:Math.max(0,Math.min(30,Number(d.bonusDay)||(d.bonusDate?1:0))),
-    opened:Number(d.opened)||0,xp:Math.max(0,Number(d.xp)||0),
+    opened:Number(d.opened)||0,upgradeAttempts:Number(d.upgradeAttempts)||0,xp:Math.max(0,Number(d.xp)||0),
     history:Array.isArray(d.history)?d.history.slice(0,30).map(convertItem):[],
     favorites:Array.isArray(d.favorites)?d.favorites:[],achievements:Array.isArray(d.achievements)?d.achievements:[],
     pendingDrop:reset?null:convertItem(d.pendingDrop||null),currencyVersion:2,economyResetVersion:1,economyPriceVersion:Number(d.economyPriceVersion)||0
    };
   }
  }catch(e){console.warn("Не удалось прочитать сохранение",e);}
- return{coins:20000,inventory:[],bonusDate:"",bonusDay:0,opened:0,xp:0,history:[],favorites:[],achievements:[],pendingDrop:null,currencyVersion:2,economyResetVersion:1,economyPriceVersion:0};
+ return{coins:20000,inventory:[],bonusDate:"",bonusDay:0,opened:0,upgradeAttempts:0,xp:0,history:[],favorites:[],achievements:[],pendingDrop:null,currencyVersion:2,economyResetVersion:1,economyPriceVersion:0};
 }
 function save(){try{state.currencyVersion=2;state.economyResetVersion=1;state.economyPriceVersion=1;localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){console.warn("Не удалось сохранить прогресс",e);}}
 function money(n){return Math.round(n).toLocaleString("ru-RU")+" CR";}
@@ -373,7 +378,9 @@ function allSkins(){
     .concat(rarePool.map(s=>({name:s[0],rarity:s[1],price:rareItemPrice({price:10000},s),caseName:"Редкий специальный предмет",kind:s[3],icon:s[3]==="glove"?"🧤":"🔪"})));
 }
 function chooseDrop(c){
-  const weights=caseTier(c).weights;
+  const weights=caseTier(c).weights.slice();
+  // Усиление применяется только в локальной игре владельца и только при включённом переключателе.
+  if(ownerSettings.caseLuck){weights[3]*=4;weights[4]*=12;}
   const available=rarityOrder.map((key,i)=>({key,weight:weights[i],pool:key==="rare"?rarePool:c.skins.filter(x=>x[1]===key)})).filter(x=>x.pool.length);
   let roll=Math.random()*available.reduce((a,x)=>a+x.weight,0),chosen=available[available.length-1];
   for(const tier of available){roll-=tier.weight;if(roll<0){chosen=tier;break;}}
@@ -639,7 +646,8 @@ function updateUpgrade(){
  const src=upgradeSourceItem(),target=upgradeTargetItem();
  const extra=Math.max(0,Number(document.getElementById("upgradeStake").value)||0);
  const effective=(src?.price||0)+extra;
- const chance=src&&target?Math.min(85,Math.max(1,effective/target.price*75)):0;
+ const baseChance=src&&target?Math.min(85,Math.max(1,effective/target.price*75)):0;
+ const chance=baseChance?(ownerSettings.upgradeLuck?Math.max(baseChance,90):baseChance):0;
  document.getElementById("upgradeChance").textContent=chance?chance.toFixed(1)+"%":"—";
  document.getElementById("upgradeCost").textContent=src?money((src.price||0)+extra):"—";
  document.getElementById("upgradeReward").textContent=target?money(target.price):"—";
@@ -678,6 +686,8 @@ document.getElementById("upgradeButton").addEventListener("click",()=>{
   const current=state.inventory[i];
   if(!current||current.name!==src.name||state.coins<extra||upgradeRunning){showToast("Данные изменились. Проверь ставку и попробуй снова.");renderUpgrade();return;}
   upgradeRunning=true;
+  state.upgradeAttempts=(Number(state.upgradeAttempts)||0)+1;
+  save();
   startUpgradeSound();
   const won=Math.random()<chance;
   const finalAngle=won?Math.random()*chance*360:chance*360+Math.random()*(360-chance*360);
@@ -701,6 +711,24 @@ document.getElementById("upgradeButton").addEventListener("click",()=>{
 document.getElementById("caseSearch").addEventListener("input",renderCases);document.getElementById("caseSort").addEventListener("change",renderCases);document.getElementById("favoritesOnly").addEventListener("click",()=>{showFavoritesOnly=!showFavoritesOnly;renderCases();});
 if(state.pendingDrop){state.inventory.push(state.pendingDrop);state.pendingDrop=null;}balance();renderCases();renderProgress();renderHistory();renderBonus();renderAchievements();save();
 
+
+// Секретная панель: пять нажатий по логотипу открывают запрос пароля.
+(function setupOwnerPanel(){
+ const brand=document.querySelector(".brand");if(!brand)return;
+ let taps=0,timer=null;
+ const style=document.createElement("style");
+ style.textContent=`#ownerOverlay{position:fixed;inset:0;z-index:20000;background:#05070deF;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(12px)}#ownerBox{width:min(440px,100%);max-height:88vh;overflow:auto;background:#151c2b;border:1px solid #7356a5;border-radius:18px;padding:20px;box-shadow:0 20px 70px #000b}#ownerBox h2{margin:0 0 8px}#ownerBox .owner-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #30394c}#ownerBox .owner-row small{display:block;color:#9ba5ba;margin-top:4px}#ownerBox .owner-switch{min-width:76px;background:#30384a}#ownerBox .owner-switch.on{background:#197a5c}#ownerClose{width:100%;margin-top:16px;background:#30384a}#ownerStats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}#ownerStats div{background:#20283a;border-radius:10px;padding:12px}#ownerStats b{display:block;color:#ffd36b;font-size:19px}#ownerStats span{font-size:10px;color:#9ba5ba}`;
+ document.head.appendChild(style);
+ const overlay=document.createElement("div");overlay.id="ownerOverlay";overlay.innerHTML=`<section id="ownerBox"><h2>🔐 Панель владельца</h2><p class="muted">Локальные настройки этой копии игры.</p><div class="owner-row"><div><b>Удача в кейсах</b><small>Повышает шанс красных предметов и ножей.</small></div><button id="ownerCaseLuck" class="owner-switch">ВЫКЛ</button></div><div class="owner-row"><div><b>Удача в апгрейде</b><small>Шанс успеха будет не ниже 90%.</small></div><button id="ownerUpgradeLuck" class="owner-switch">ВЫКЛ</button></div><h3>Статистика этого устройства</h3><div id="ownerStats"><div><b id="ownerOpened">0</b><span>Открыто кейсов</span></div><div><b id="ownerUpgrades">0</b><span>Попыток апгрейда</span></div><div><b id="ownerItems">0</b><span>Предметов в инвентаре</span></div><div><b id="ownerBalance">0</b><span>Баланс CR</span></div></div><p class="notice">Это локальная статистика текущего браузера, не общее число игроков. Для общей статистики понадобится серверная база данных.</p><button id="ownerClose">Закрыть панель</button></section>`;
+ document.body.appendChild(overlay);
+ function refresh(){for(const [id,key] of [["ownerCaseLuck","caseLuck"],["ownerUpgradeLuck","upgradeLuck"]]){const b=document.getElementById(id);b.textContent=ownerSettings[key]?"ВКЛ":"ВЫКЛ";b.classList.toggle("on",!!ownerSettings[key]);}document.getElementById("ownerOpened").textContent=Number(state.opened)||0;document.getElementById("ownerUpgrades").textContent=Number(state.upgradeAttempts)||0;document.getElementById("ownerItems").textContent=state.inventory.length;document.getElementById("ownerBalance").textContent=(Number(state.coins)||0).toLocaleString("ru-RU");}
+ async function open(){const password=prompt("Введите пароль владельца:");if(password===null)return;try{const bytes=new TextEncoder().encode(password);const digest=await crypto.subtle.digest("SHA-256",bytes);const hash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");if(hash!=="03637702cda2798cdb09c10329ad64c83fe904578854a3e21be00053e185fb4b"){alert("Неверный пароль.");return;}refresh();overlay.style.display="flex";}catch(e){alert("Не удалось проверить пароль. Открой игру по HTTPS и попробуй снова.");}}
+ brand.style.cursor="default";brand.addEventListener("click",()=>{taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,1800);if(taps>=5){taps=0;open();}});
+ document.getElementById("ownerCaseLuck").addEventListener("click",()=>{ownerSettings.caseLuck=!ownerSettings.caseLuck;saveOwnerSettings();refresh();});
+ document.getElementById("ownerUpgradeLuck").addEventListener("click",()=>{ownerSettings.upgradeLuck=!ownerSettings.upgradeLuck;saveOwnerSettings();refresh();updateUpgrade();});
+ document.getElementById("ownerClose").addEventListener("click",()=>overlay.style.display="none");
+ overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.style.display="none";});
+})();
 loadCS2SkinImages();</script>
 <script>
 /* =========================================
