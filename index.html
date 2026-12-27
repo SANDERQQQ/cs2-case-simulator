@@ -219,14 +219,14 @@ const cases=[
 ];
 // Быстрая экономика CR: цены, шансы и стоимость обычных предметов.
 const economyTiers={
- budget:{name:"Бюджетный",weights:[75,17,6,1.8,.2]},
- medium:{name:"Средний",weights:[65,22,9,3.5,.5]},
- expensive:{name:"Дорогой",weights:[55,25,12,6,2]},
- elite:{name:"Элитный",weights:[40,30,17,10,3]}
+ budget:{name:"Бюджетный",weights:[55,28,12,4,1]},
+ medium:{name:"Средний",weights:[45,30,17,6.5,1.5]},
+ expensive:{name:"Дорогой",weights:[40,30,19,8,3]},
+ elite:{name:"Элитный",weights:[30,30,22,13,5]}
 };
 function caseTier(c){return c.price<=1500?economyTiers.budget:c.price<=3500?economyTiers.medium:c.price<25000?economyTiers.expensive:economyTiers.elite;}
 const rarityOrder=["milspec","restricted","classified","covert","rare"];
-const priceFloor={milspec:.12,restricted:.25,classified:.55,covert:1.15};
+const priceFloor={milspec:1.5,restricted:2.2,classified:4,covert:9};
 for(const c of cases){c.skins=c.skins.map(x=>[x[0],x[1],Math.max(Math.round(x[2]*.55),Math.round(c.price*(priceFloor[x[1]]||.1)))]);}
 // Редкий специальный дроп: ножи и перчатки. Это общий игровой пул, не точная привязка к каждому кейсу.
 const rarePool=[
@@ -265,11 +265,11 @@ function loadState(){
     opened:Number(d.opened)||0,xp:Math.max(0,Number(d.xp)||0),
     history:Array.isArray(d.history)?d.history.slice(0,30).map(convertItem):[],
     favorites:Array.isArray(d.favorites)?d.favorites:[],achievements:Array.isArray(d.achievements)?d.achievements:[],
-    pendingDrop:reset?null:convertItem(d.pendingDrop||null),currencyVersion:2,economyResetVersion:1
+    pendingDrop:reset?null:convertItem(d.pendingDrop||null),badStreak:Math.max(0,Number(d.badStreak)||0),currencyVersion:2,economyResetVersion:1
    };
   }
  }catch(e){console.warn("Не удалось прочитать сохранение",e);}
- return{coins:20000,inventory:[],bonusDate:"",bonusDay:0,opened:0,xp:0,history:[],favorites:[],achievements:[],pendingDrop:null,currencyVersion:2,economyResetVersion:1};
+ return{coins:20000,inventory:[],bonusDate:"",bonusDay:0,opened:0,xp:0,history:[],favorites:[],achievements:[],pendingDrop:null,badStreak:0,currencyVersion:2,economyResetVersion:1};
 }
 function save(){try{state.currencyVersion=2;state.economyResetVersion=1;localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){console.warn("Не удалось сохранить прогресс",e);}}
 function money(n){return Math.round(n).toLocaleString("ru-RU")+" CR";}
@@ -305,11 +305,14 @@ function allSkins(){
     .concat(rarePool.map(s=>({name:s[0],rarity:s[1],price:s[2],caseName:"Редкий специальный предмет",kind:s[3],icon:s[3]==="glove"?"🧤":"🔪"})));
 }
 function chooseDrop(c){
+  const streak=Math.max(0,Number(state.badStreak)||0);
+  const minimum=streak>=7?2:streak>=3?1:0;
   const weights=caseTier(c).weights;
-  const available=rarityOrder.map((key,i)=>({key,weight:weights[i],pool:key==="rare"?rarePool:c.skins.filter(x=>x[1]===key)})).filter(x=>x.pool.length);
+  const available=rarityOrder.map((key,i)=>({key,weight:weights[i],pool:key==="rare"?rarePool:c.skins.filter(x=>x[1]===key)})).filter((x,i)=>x.pool.length&&i>=minimum);
   let roll=Math.random()*available.reduce((a,x)=>a+x.weight,0),chosen=available[available.length-1];
   for(const tier of available){roll-=tier.weight;if(roll<0){chosen=tier;break;}}
   const item=chosen.pool[Math.floor(Math.random()*chosen.pool.length)];
+   state.badStreak=chosen.key==="milspec"?streak+1:0;
   if(chosen.key==="rare")return applyWear({name:item[0],rarity:"rare",price:item[2],caseName:c.name,kind:item[3],icon:item[3]==="glove"?"🧤":"🔪"});
   return applyWear({name:item[0],rarity:item[1],price:item[2],caseName:c.name,kind:itemKind(item[0]),icon:"🔫"});
 }
@@ -500,7 +503,7 @@ function openCase(){
  if(spinning){showToast("Рулетка уже крутится.");return;}
  if(pendingDrop){showToast("Сначала выбери действие с предыдущим предметом.");return;}
  if(state.coins<selected.price){alert("Недостаточно виртуальных кредитов CR. Забери ежедневный бонус или продай предметы.");return;}
- spinning=true;enterCinematic();state.coins-=selected.price;balance();save();const winner=chooseDrop(selected),items=buildRoulette(selected,winner,50);const r=document.getElementById("roulette"),wrap=document.getElementById("rouletteWrap");r.style.transition="none";r.style.transform="translateX(0)";r.innerHTML=items.map(x=>`<div class="drop ${rarityClass(x.rarity)}">${itemVisualMarkup(x)}<b>${x.name}</b><small>${itemTypeLabel(x)} · ${wearTypes.find(w=>w.id===x.wear)?.short||""} · ${rarityNames[x.rarity]||"Особо редкое"}</small></div>`).join("");wrap.style.display="block";wrap.classList.add("spinning");document.getElementById("result").style.display="none";document.getElementById("openButton").disabled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{r.style.transition="transform 5.2s cubic-bezier(.08,.65,.08,1)";const targetCard=r.children[38];const centerOffset=wrap.clientWidth/2-(targetCard.offsetLeft+targetCard.offsetWidth/2);r.style.transform=`translateX(${centerOffset}px)`;}));let done=false;function finish(){if(done)return;done=true;r.removeEventListener("transitionend",handler);pendingDrop=winner;state.pendingDrop=winner;state.opened++;state.history.unshift({...winner,date:new Date().toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})});state.history=state.history.slice(0,30);addXP(20);save();renderHistory();renderAchievements();document.getElementById("resultIcon").innerHTML=itemVisualMarkup(winner);document.getElementById("resultName").textContent=winner.name;document.getElementById("resultRarity").textContent=itemTypeLabel(winner)+" · "+(rarityNames[winner.rarity]||"Особо редкое")+" · "+wearLabel(winner);document.getElementById("resultValue").textContent="Стоимость с учётом износа: "+money(winner.price);wrap.style.display="none";document.getElementById("openPanel").classList.add("drop-ready");document.getElementById("result").style.display="flex";document.getElementById("result").classList.remove("reveal");void document.getElementById("result").offsetWidth;document.getElementById("result").classList.add("reveal");celebrate();document.getElementById("openButton").disabled=true;wrap.classList.remove("spinning");spinning=false;}function handler(e){if(e.propertyName==="transform"){finish();}}r.addEventListener("transitionend",handler);setTimeout(finish,6500);}
+ spinning=true;enterCinematic();state.coins-=selected.price;balance();save();const winner=chooseDrop(selected),items=buildRoulette(selected,winner,50);save();const r=document.getElementById("roulette"),wrap=document.getElementById("rouletteWrap");r.style.transition="none";r.style.transform="translateX(0)";r.innerHTML=items.map(x=>`<div class="drop ${rarityClass(x.rarity)}">${itemVisualMarkup(x)}<b>${x.name}</b><small>${itemTypeLabel(x)} · ${wearTypes.find(w=>w.id===x.wear)?.short||""} · ${rarityNames[x.rarity]||"Особо редкое"}</small></div>`).join("");wrap.style.display="block";wrap.classList.add("spinning");document.getElementById("result").style.display="none";document.getElementById("openButton").disabled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{r.style.transition="transform 5.2s cubic-bezier(.08,.65,.08,1)";const targetCard=r.children[38];const centerOffset=wrap.clientWidth/2-(targetCard.offsetLeft+targetCard.offsetWidth/2);r.style.transform=`translateX(${centerOffset}px)`;}));let done=false;function finish(){if(done)return;done=true;r.removeEventListener("transitionend",handler);pendingDrop=winner;state.pendingDrop=winner;state.opened++;state.history.unshift({...winner,date:new Date().toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})});state.history=state.history.slice(0,30);addXP(20);save();renderHistory();renderAchievements();document.getElementById("resultIcon").innerHTML=itemVisualMarkup(winner);document.getElementById("resultName").textContent=winner.name;document.getElementById("resultRarity").textContent=itemTypeLabel(winner)+" · "+(rarityNames[winner.rarity]||"Особо редкое")+" · "+wearLabel(winner);document.getElementById("resultValue").textContent="Стоимость с учётом износа: "+money(winner.price);wrap.style.display="none";document.getElementById("openPanel").classList.add("drop-ready");document.getElementById("result").style.display="flex";document.getElementById("result").classList.remove("reveal");void document.getElementById("result").offsetWidth;document.getElementById("result").classList.add("reveal");celebrate();document.getElementById("openButton").disabled=true;wrap.classList.remove("spinning");spinning=false;}function handler(e){if(e.propertyName==="transform"){finish();}}r.addEventListener("transitionend",handler);setTimeout(finish,6500);}
 document.getElementById("openButton").addEventListener("click",openCase);
 function finishDropChoice(action){if(!pendingDrop)return;const item=pendingDrop;pendingDrop=null;state.pendingDrop=null;const hint=document.getElementById("dropDecisionHint");if(action==="sell"){const value=Math.floor((Number(item.price)||0)*.7);state.coins+=value;balance();hint.textContent="Продано за "+money(value)+". Баланс обновлён.";}else{state.inventory.push(item);hint.textContent="Предмет добавлен в инвентарь.";}
 save();renderInventory();renderUpgrade();renderProgress();renderAchievements();document.getElementById("sellDropButton").disabled=true;document.getElementById("keepDropButton").disabled=true;
@@ -551,7 +554,25 @@ const completedProgress=claimed?(state.bonusDay||1):(state.bonusDate&&dayGap(sta
 document.getElementById("bonusButton").addEventListener("click",()=>{if(state.bonusDate===today())return;const day=bonusNextDay();const cash=bonusMoney(day),xp=bonusXP(day);state.bonusDate=today();state.bonusDay=day;state.coins+=cash;addXP(xp);let prize=null;if(day===30){const specialPool=rarePool.filter(x=>x[3]==="knife"||x[3]==="glove");const special=specialPool[Math.floor(Math.random()*specialPool.length)];prize=applyWear({name:special[0],rarity:"rare",price:special[2],caseName:"Бонус за 30 дней",kind:special[3],icon:special[3]==="glove"?"🧤":"🔪"});state.inventory.push(prize);}save();balance();renderBonus();renderInventory();if(prize)showToast("30 дней! Получен "+prize.name+" 🎉");else showToast("Бонус получен: +"+money(cash)+" и "+xp+" XP");});
 let upgradeFilter="all";
 let upgradeRunning=false;
-function upgradeSourceItem(){return state.inventory[Number(document.getElementById("upgradeSource").value)];}
+let upgradeIdleFrame=0,upgradeIdleAngle=0,upgradeIdleLast=0;
+function startUpgradeIdle(){
+ const p=document.getElementById("upgradePointer");
+ if(!p||upgradeIdleFrame||upgradeRunning)return;
+ p.style.transition="none";upgradeIdleLast=0;
+ function tick(t){
+  if(upgradeIdleLast)upgradeIdleAngle+=Math.min(50,t-upgradeIdleLast)*.045;
+  upgradeIdleLast=t;
+  p.style.transform=`rotate(${upgradeIdleAngle%360}deg)`;
+  upgradeIdleFrame=requestAnimationFrame(tick);
+ }
+ upgradeIdleFrame=requestAnimationFrame(tick);
+}
+function stopUpgradeIdle(){
+ if(upgradeIdleFrame)cancelAnimationFrame(upgradeIdleFrame);
+ upgradeIdleFrame=0;upgradeIdleLast=0;
+ return upgradeIdleAngle%360;
+}
+function upgradeSourceItem(){const v=document.getElementById("upgradeSource").value;return v===""?undefined:state.inventory[Number(v)];}
 function upgradeTargetItem(){return allSkins().find(x=>x.name===document.getElementById("upgradeTarget").value);}
 function upgradeKind(item){return item?.kind||itemKind(item?.name||"");}
 function upgradeTargetPool(){const source=upgradeSourceItem();return source?allSkins().filter(x=>x.price>source.price).sort((a,b)=>a.price-b.price):[];}
@@ -582,7 +603,7 @@ function updateUpgrade(){
  const wheel=document.getElementById("upgradeWheel"),pointer=document.getElementById("upgradePointer");
  const deg=chance*3.6;
  wheel.style.background=`conic-gradient(#42c995 0deg ${deg}deg,#30394c ${deg}deg 360deg)`;
- if(pointer&&!upgradeRunning){pointer.style.transition="none";pointer.style.transform="rotate(0deg)";}
+ if(pointer&&!upgradeRunning&&!upgradeIdleFrame){startUpgradeIdle();}
 }
 document.getElementById("upgradeSource").addEventListener("change",()=>{renderUpgrade();});
 document.getElementById("upgradeTarget").addEventListener("change",()=>{renderUpgradeCatalog();updateUpgrade();});
@@ -604,16 +625,18 @@ document.getElementById("upgradeButton").addEventListener("click",()=>{
   const won=Math.random()<chance;
   const finalAngle=won?Math.random()*chance*360:chance*360+Math.random()*(360-chance*360);
   const pointer=document.getElementById("upgradePointer"),button=document.getElementById("upgradeButton");
+   const startAngle=stopUpgradeIdle();
   state.coins-=extra;
   state.inventory.splice(i,1);
   save();balance();
   document.getElementById("upgradeStake").disabled=true;
   button.disabled=true;button.textContent="АПГРЕЙД В ПРОЦЕССЕ…";
-  if(pointer){pointer.style.transition="none";pointer.style.transform="rotate(0deg)";void pointer.offsetWidth;pointer.style.transition="transform 3.2s cubic-bezier(.12,.78,.12,1)";requestAnimationFrame(()=>{pointer.style.transform=`rotate(${360*6+finalAngle}deg)`;});}
+  if(pointer){pointer.style.transition="none";pointer.style.transform=`rotate(${startAngle}deg)`;void pointer.offsetWidth;pointer.style.transition="transform 3.2s cubic-bezier(.12,.78,.12,1)";requestAnimationFrame(()=>{pointer.style.transform=`rotate(${startAngle+1080+(finalAngle-startAngle+360)%360}deg)`;});}
   setTimeout(()=>{
    if(won){const wonItem=applyWear({...target,kind:target.kind||itemKind(target.name),icon:target.kind==="glove"?"🧤":target.kind==="knife"?"🔪":"🔫"});state.inventory.push(wonItem);showToast("Успех! Получен "+wonItem.name+" 🎉");}
    else showToast("Неудача. Предмет и дополнительная ставка потеряны.");
    upgradeRunning=false;button.textContent="ПРОКАЧАТЬ ПРЕДМЕТ";
+    if(pointer){pointer.style.transition="none";upgradeIdleAngle=finalAngle;startUpgradeIdle();}
    save();balance();renderUpgrade();renderInventory();renderAchievements();
   },3350);
  }});
