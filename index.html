@@ -164,13 +164,28 @@ body.case-opening:before{content:"";position:fixed;inset:0;z-index:150;backgroun
 .case-art:after{content:"";position:absolute;inset:-60% -80%;background:linear-gradient(110deg,transparent 42%,#ffffff18 50%,transparent 58%);transform:translateX(-70%);transition:transform .65s ease;pointer-events:none}
 .case-card:hover .case-art:after{transform:translateX(70%)}
 .open-art{overflow:hidden;padding:7px;flex-shrink:0}.open-art .case-cover{width:100%;height:100%;min-height:0}.open-art .case-cover-icon{font-size:38px}
+
+/* WINTER / NEW YEAR THEME + FIXED AD SLOT */
+:root{--winter-blue:#8fd8ff;--winter-silver:#dcecff;--winter-gold:#ffd98a}
+body{background:radial-gradient(ellipse at 50% -20%,#23415b 0,#101827 36%,#090d17 72%);padding-bottom:94px}
+.top{background:rgba(8,17,29,.94);border-bottom:1px solid #8fcfff45;box-shadow:0 8px 26px #0003}
+.brand{color:#d8f1ff;text-shadow:0 0 18px #65bfff55}
+.owner-contact{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#dff5ff;text-decoration:none;font-size:13px;font-weight:900;letter-spacing:.2px;padding:8px 12px;border:1px solid #8fcfff55;border-radius:999px;background:linear-gradient(135deg,#244765aa,#172c45aa);box-shadow:inset 0 1px #ffffff20,0 4px 14px #0003;white-space:nowrap;transition:.18s}
+.owner-contact:hover{color:#fff;border-color:#c5eaff;filter:brightness(1.15);transform:translateY(-1px)}
+.wallet{border-color:#9acdfb66;background:linear-gradient(135deg,#253b55,#1a293e);color:#ffe2a1}
+.newyear-ad{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;width:min(560px,calc(100% - 24px));min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 18px;border:1px solid #b9e6ff99;border-radius:16px;background:linear-gradient(110deg,rgba(18,43,67,.97),rgba(35,58,79,.97) 48%,rgba(72,59,39,.97));box-shadow:0 8px 30px #0008,inset 0 1px #ffffff30;color:#f1f9ff;text-align:center;font-weight:900;letter-spacing:.25px;pointer-events:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.newyear-ad:before,.newyear-ad:after{content:"✦";color:#ffe1a0;font-size:17px;text-shadow:0 0 12px #fff3;flex:0 0 auto}
+.newyear-ad span{font-size:13px}
+.newyear-ad .ad-snow{color:#bceaff;font-size:16px}
+@media(max-width:560px){.top{gap:7px}.brand{font-size:clamp(12px,3.4vw,17px);letter-spacing:.4px}.owner-contact{font-size:11px;padding:7px 8px;gap:3px}.wallet{padding:9px 9px;font-size:12px}.newyear-ad{min-height:48px;padding:9px 12px}.newyear-ad span{font-size:11px}}
+@media(max-width:360px){.top{gap:5px}.brand{font-size:11px}.owner-contact{font-size:10px;padding:6px}.wallet{font-size:11px;padding:8px 7px}}
 </style></head>
 <body>
 <div class="confirm-overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
  <div class="confirm-box"><div class="confirm-icon" id="confirmIcon">❔</div><div class="confirm-title" id="confirmTitle">Подтверждение</div><div class="confirm-message" id="confirmMessage"></div><div class="confirm-actions"><button class="confirm-cancel" id="confirmCancel" type="button">Отмена</button><button class="confirm-accept" id="confirmAccept" type="button">Подтвердить</button></div></div>
 </div>
 <main class="app">
-<header class="top"><div class="brand">CS2 CASE SIMULATOR</div><div class="wallet">CR <span id="balance">20 000</span></div></header>
+<header class="top"><div class="brand">CS2 CASE SIMULATOR</div><a class="owner-contact" href="https://t.me/SANder_k" target="_blank" rel="noopener noreferrer" aria-label="Связаться с автором в Telegram">❄ @SANder_k</a><div class="wallet">CR <span id="balance">20 000</span></div></header>
 <section class="hero"><div><h1>Твоя коллекция начинается здесь</h1><p>Открывай кейсы, собирай редкие скины<br>и создавай собственную коллекцию.</p></div><div class="hero-art">🎁</div></section>
 <div class="progress-card"><div class="level-badge" id="levelBadge">1</div><div class="progress-main"><div style="display:flex;justify-content:space-between;gap:8px"><b id="levelTitle">Уровень 1</b><span class="gold" id="xpLabel">0 / 100 XP</span></div><div class="progress-line"><div class="progress-fill" id="xpFill" style="width:0%"></div></div><div class="progress-meta"><span id="openedLabel">Открыто кейсов: 0</span><span id="nextLevelLabel">До уровня 2: 100 XP</span></div></div></div>
 <div class="tabs" id="tabs">
@@ -1060,5 +1075,6 @@ document.getElementById("caseGrid").addEventListener(
 
 console.info("CASE UPDATE 1.0 загружен");
 </script>
+<div class="newyear-ad" role="note" aria-label="Рекламное место"><span class="ad-snow">❄</span><span>Здесь могла бы быть ваша реклама</span><span class="ad-snow">❄</span></div>
 </body>
 </html>
