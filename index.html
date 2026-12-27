@@ -25,8 +25,8 @@ input,select{background:#111725;color:#fff;border:1px solid var(--line);border-r
 @media(max-width:500px){.app{padding:13px 11px 95px}.top{margin:-13px -11px 16px;padding:12px 11px}.hero{padding:17px}.hero-art{font-size:55px}.case-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.case-card{padding:10px}.case-art{height:88px;font-size:53px}.case-name{font-size:12px}.case-bottom{font-size:12px}.case-bottom button{padding:8px}.stats{gap:6px}.stat{padding:9px}.stat b{font-size:15px}}
 
 .case-art{position:relative;height:132px;padding:8px;overflow:hidden;background:radial-gradient(ellipse,#44345d,#1b2030 70%)}
-.case-art svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 12px #0009);transition:transform .35s ease,filter .35s ease}
-.case-card:hover .case-art svg{transform:translateY(-5px) scale(1.07);filter:drop-shadow(0 16px 18px #000b) brightness(1.12)}
+
+
 .open-art svg,.case-details-image{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px #0009)}
 .case-art:after{content:"";position:absolute;inset:-60% -80%;background:linear-gradient(110deg,transparent 42%,#ffffff18 50%,transparent 58%);transform:translateX(-70%);transition:transform .65s ease;pointer-events:none}
 .case-card:hover .case-art:after{transform:translateX(70%)}
@@ -152,6 +152,12 @@ body.case-opening:before{content:"";position:fixed;inset:0;z-index:150;backgroun
 .bonus-reward-note{font-size:12px;color:#b5bfd2;line-height:1.5;margin:8px 0 14px}
 @media(max-width:500px){.upgrade-layout{gap:8px}.upgrade-preview{padding:9px}.upgrade-preview-art{height:82px}.upgrade-preview-art .item-art{height:72px}.bonus-calendar{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.bonus-day{min-height:72px;padding:6px 2px}.bonus-day span{font-size:9px}}
 
+.case-art{position:relative;height:132px;padding:8px;overflow:hidden;background:radial-gradient(ellipse,#44345d,#1b2030 70%)}
+.case-cover{position:relative;width:100%;height:100%;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;background:linear-gradient(145deg,hsl(var(--cover-hue) 48% 28%),#111827 72%);border:1px solid hsl(var(--cover-hue) 65% 58% / .55);box-shadow:inset 0 0 28px hsl(var(--cover-hue) 75% 55% / .18),0 10px 20px #0006}.case-cover:before{content:"";position:absolute;inset:8px;border:1px solid #ffffff30;border-radius:7px}.case-cover-icon{font-size:clamp(35px,5vw,58px);line-height:1.05;filter:drop-shadow(0 8px 8px #000b);z-index:1}.case-cover>b{font-size:9px;letter-spacing:4px;color:#ffffffb8;z-index:1;margin-top:3px}.case-cover>small{font-size:8px;letter-spacing:1px;color:#fff9;z-index:1;margin-top:3px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.case-cover-glow{position:absolute;width:90px;height:90px;border-radius:50%;background:hsl(var(--cover-hue) 90% 65% / .22);filter:blur(20px)}.case-card:hover .case-cover{transform:translateY(-3px);filter:brightness(1.15);transition:.3s}
+.case-card:hover .case-art img{transform:translateY(-5px) scale(1.07);filter:drop-shadow(0 16px 18px #000b) brightness(1.12)}
+.case-art:after{content:"";position:absolute;inset:-60% -80%;background:linear-gradient(110deg,transparent 42%,#ffffff18 50%,transparent 58%);transform:translateX(-70%);transition:transform .65s ease;pointer-events:none}
+.case-card:hover .case-art:after{transform:translateX(70%)}
+.open-art{overflow:hidden;padding:7px;flex-shrink:0}.open-art .case-cover{width:100%;height:100%;min-height:0}.open-art .case-cover-icon{font-size:38px}
 </style></head>
 <body>
 <div class="confirm-overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
@@ -382,12 +388,7 @@ function buildRoulette(c,winner,count=50){
 }
 function rarityClass(r){return"r-"+r;}
 function showPage(page){document.querySelectorAll("main section[id^=page-]").forEach(s=>s.classList.toggle("hidden",s.id!=="page-"+page));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="inventory")renderInventory();if(page==="upgrade")renderUpgrade();if(page==="bonus")renderBonus();if(page==="cases"){renderProgress();renderHistory();}window.scrollTo({top:0,behavior:"smooth"});}
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));function caseImageMarkup(id, extraClass=""){
-  const key=String(id||"case");let hash=0;for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;
-  const palettes=[["#9c75ff","#422a75","#d8c6ff"],["#27c4b8","#14545d","#b4fff3"],["#f0a34b","#713c27","#ffe0a6"],["#e85e79","#64283e","#ffc0d0"],["#6da9ed","#253f70","#c5e1ff"],["#a7c65a","#40552a","#e5ffad"]];
-  const c=palettes[hash%palettes.length],uid="casegrad"+(hash.toString(16));
-  return `<svg class="${extraClass}" viewBox="0 0 220 150" role="img" aria-label="Кейс ${key}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient><linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c[2]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient></defs><ellipse cx="110" cy="132" rx="76" ry="10" fill="#000" opacity=".35"/><path d="M38 43 108 17l75 27-72 29z" fill="url(#${uid}b)" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><path d="M38 43 111 73v55L38 98z" fill="url(#${uid})" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="m111 73 72-29v54l-72 30z" fill="${c[1]}" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="m48 48 61 24v45L48 92z" fill="none" stroke="${c[2]}" stroke-width="3" opacity=".75"/><path d="m121 78 52-21v35l-52 21z" fill="none" stroke="${c[0]}" stroke-width="3"/><path d="m91 25 72 26-14 6-72-27z" fill="#fff" opacity=".18"/><path d="M105 34v89m-9-85 18 7v75l-18-7z" fill="${c[2]}" opacity=".9"/><path d="m53 58 47 19v8L53 66z" fill="#fff" opacity=".16"/><circle cx="110" cy="88" r="13" fill="#111725" stroke="${c[2]}" stroke-width="3"/><path d="m104 88 5 5 9-11" fill="none" stroke="${c[2]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 43 111 73l72-29" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/></svg>`;
-}let visualSerial=0;
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));function caseImageMarkup(id, extraClass=""){const c=cases.find(x=>x.id===id);const icon=c?.icon||"📦";let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;const hue=h%360;return `<div class="case-cover ${extraClass}" style="--cover-hue:${hue}"><span class="case-cover-glow"></span><span class="case-cover-icon">${icon}</span><b>CS2</b><small>${(c?.name||"CASE").toUpperCase()}</small></div>`;}let visualSerial=0;
 function itemTypeLabel(item){const kind=item.kind||itemKind(item.name||"");return kind==="glove"?"ПЕРЧАТКИ":kind==="knife"?"НОЖ":"ОРУЖИЕ";}
 function itemVisualFallbackMarkup(itemOrRarity="milspec",legacyKnife=false,legacyName=""){
   const item=typeof itemOrRarity==="object"&&itemOrRarity?itemOrRarity:{rarity:itemOrRarity,kind:legacyKnife?"knife":"weapon",name:legacyName};
