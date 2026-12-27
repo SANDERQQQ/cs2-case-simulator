@@ -216,6 +216,12 @@ const cases=[
 {id:"glove",name:"Перчаточный",price:25000,icon:"🧤",desc:"Glove Case",skins:[["М4А4 | БуZZ Kill","covert",23000],["FAMAS | Механо-пушка","covert",8500],["АК-47 | Мраморный градиент","classified",9500],["AWP | Дракон-предание","classified",5000],["П2000 | Императорский дракон","restricted",1600],["Глок-18 | Железная облицовка","restricted",900],["MP7 | Кровавый спорт","milspec",350]]},
 {id:"danger",name:"Опасная зона",price:3000,icon:"☢️",desc:"Danger Zone Case",skins:[["АК-47 | Неоновый гонщик","covert",18000],["AWP | Неонуар","covert",19000],["Дезерт Игл | Механо-пушка","classified",4500],["UMP-45 | Арктический волк","classified",1200],["MP5-SD | Фосфор","restricted",1000],["Глок-18 | Оксидное пламя","restricted",400],["М4А4 | Магний","milspec",200]]},
 {id:"fever",name:"Лихорадка",price:2000,icon:"🌡️",desc:"Fever Case",skins:[["AWP | Printstream","covert",45000],["Glock-18 | Shinobu","covert",18000],["АК-47 | Пылающая ярость","classified",8000],["P90 | Волна","classified",2800],["Desert Eagle | Змеиный удар","restricted",1800],["UMP-45 | К.О. фабрика","restricted",800],["MP9 | Нексус","milspec",250]]}
+,{id:"cs20",name:"CS20",price:4000,icon:"🎯",desc:"Коллекция к двадцатилетию Counter-Strike",skins:[["AWP | Дикое пламя","covert",42000],["FAMAS | Демонтаж","covert",26000],["P90 | Ностальгия","classified",9000],["UMP-45 | Пластик","classified",5000],["Five-SeveN | Приятель","restricted",2200],["MP9 | Хигаси","restricted",1200],["Glock-18 | Грим","milspec",650],["MAG-7 | Поп-звезда","milspec",400],["Dual Berettas | Элитные 1.6","milspec",300]]},
+{id:"horizon",name:"Горизонт",price:5000,icon:"🌅",desc:"Horizon Case — яркие финиши и редкие находки",skins:[["AK-47 | Неоновый гонщик","covert",48000],["ТЭК-9 | Фубар","covert",30000],["Desert Eagle | Код красный","classified",12000],["Р8 | Градиент","classified",7000],["Глок-18 | Лунная ночь","restricted",3000],["MP7 | Кровавый спорт","restricted",1800],["AUG | Кобальтовый пиксельный камуфляж","milspec",800],["Nova | Игрушечный солдатик","milspec",500],["MP9 | Капилляры","milspec",350]]},
+{id:"recoil",name:"Отдача",price:6000,icon:"💢",desc:"Recoil Case — коллекция с ярким характером",skins:[["USP-S | Printstream","covert",52000],["AWP | Chromatic Aberration","covert",36000],["AK-47 | Ice Coaled","classified",14000],["P250 | Visions","classified",8000],["Sawed-Off | Kiss♥Love","restricted",3500],["M249 | Downtown","restricted",2000],["Glock-18 | Winterized","milspec",900],["FAMAS | Meow 36","milspec",550],["UMP-45 | Roadblock","milspec",400]]},
+{id:"clutch",name:"Сцепление",price:8500,icon:"🧤",desc:"Clutch Case — перчатки и эффектные скины",skins:[["MP7 | Bloodsport","covert",60000],["M4A4 | Neo-Noir","covert",42000],["M4A4 | Штурмовой компьютер","classified",16000],["AWP | Mortis","classified",9000],["USP-S | Cortex","restricted",4200],["AUG | Stymphalian","restricted",2400],["Five-SeveN | Flame Test","milspec",1000],["MP9 | Black Sand","milspec",650],["XM1014 | Oxide Blaze","milspec",450]]},
+{id:"gamma2",name:"Гамма 2",price:12000,icon:"🟢",desc:"Gamma 2 Case — неоновые оттенки и редкие финиши",skins:[["АК-47 | Императрица","covert",72000],["FAMAS | Механо-пушка","covert",48000],["P90 | Неглубокая могила","classified",19000],["AUG | Сид Мид","classified",11000],["Five-SeveN | Разъярённая толпа","restricted",5200],["Glock-18 | Железная облицовка","restricted",3000],["MP9 | Воздушный шлюз","milspec",1300],["SCAR-20 | Кровавый спорт","milspec",800],["G3SG1 | Пламя","milspec",550]]},
+{id:"brokenfang",name:"Сломанный клык",price:18000,icon:"🐅",desc:"Operation Broken Fang — коллекция операции",skins:[["M4A1-S | Printstream","covert",90000],["Glock-18 | Neo-Noir","covert",65000],["AWP | Поп-AWP","classified",24000],["USP-S | Monster Mashup","classified",15000],["M4A4 | Cyber Security","restricted",7000],["SSG 08 | Fever Dream","restricted",4200],["UMP-45 | Gold Bismuth","milspec",1800],["CZ75-Auto | Vendetta","milspec",1100],["Nova | Clear Polymer","milspec",750]]}
 ];
 // Быстрая экономика CR: цены, шансы и стоимость обычных предметов.
 const economyTiers={
@@ -262,7 +268,15 @@ const rarePool=[
  ["★ Specialist Gloves | Fade","rare",3300000,"glove"],
  ["★ Moto Gloves | Spearmint","rare",2950000,"glove"],
  ["★ Hand Wraps | Cobalt Skulls","rare",2250000,"glove"],
- ["★ Bloodhound Gloves | Charred","rare",1900000,"glove"]
+ ["★ Bloodhound Gloves | Charred","rare",1900000,"glove"],
+ ["★ Butterfly Knife | Doppler","rare",4100000,"knife"],
+ ["★ Karambit | Fade","rare",4400000,"knife"],
+ ["★ M9 Bayonet | Crimson Web","rare",2600000,"knife"],
+ ["★ Ursus Knife | Marble Fade","rare",2100000,"knife"],
+ ["★ Nomad Knife | Fade","rare",2400000,"knife"],
+ ["★ Driver Gloves | Crimson Weave","rare",2800000,"glove"],
+ ["★ Specialist Gloves | Crimson Kimono","rare",4300000,"glove"],
+ ["★ Sport Gloves | Omega","rare",3900000,"glove"]
 ];
 let state=loadState(),selected=null,spinning=false,pendingDrop=null;
 function loadState(){
